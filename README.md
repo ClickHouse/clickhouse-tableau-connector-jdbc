@@ -16,7 +16,7 @@ Requirements
 - ClickHouse **20.7+**
 
 ## Installation (Tableau Desktop)
-1. Download the [Clickhouse JDBC Driver](https://github.com/ClickHouse/clickhouse-java/releases) (version 0.11.1 recommended; tested with 0.9.6 and 0.11.1. 0.9.8 does not work with this connector, see [#106](https://github.com/ClickHouse/clickhouse-tableau-connector-jdbc/issues/106)), and place the `clickhouse-jdbc-0.11.1-all-dependencies.jar` to:
+1. Download the [Clickhouse JDBC Driver](https://github.com/ClickHouse/clickhouse-java/releases) (version 0.11.1 recommended; tested with 0.9.6 and 0.11.1. 0.9.7 and 0.9.8 do not work with this connector, see [#106](https://github.com/ClickHouse/clickhouse-tableau-connector-jdbc/issues/106)), and place the `clickhouse-jdbc-0.11.1-all-dependencies.jar` to:
     - macOS: `~/Library/Tableau/Drivers`
     - Windows: `C:\Program Files\Tableau\Drivers`
     - You need to create the folder if it doesn't already exist
@@ -27,7 +27,7 @@ Requirements
 4. In Tableau Desktop: **Connect** ➔ **To a Server** ➔ **ClickHouse JDBC by ClickHouse, Inc.**
 
 ## Installation (Tableau Prep Builder)
-1. Download the [Clickhouse JDBC Driver](https://github.com/ClickHouse/clickhouse-java/releases) (version 0.11.1 recommended; tested with 0.9.6 and 0.11.1. 0.9.8 does not work with this connector, see [#106](https://github.com/ClickHouse/clickhouse-tableau-connector-jdbc/issues/106)), and place the `clickhouse-jdbc-0.11.1-all-dependencies.jar` to:
+1. Download the [Clickhouse JDBC Driver](https://github.com/ClickHouse/clickhouse-java/releases) (version 0.11.1 recommended; tested with 0.9.6 and 0.11.1. 0.9.7 and 0.9.8 do not work with this connector, see [#106](https://github.com/ClickHouse/clickhouse-tableau-connector-jdbc/issues/106)), and place the `clickhouse-jdbc-0.11.1-all-dependencies.jar` to:
     - macOS: `~/Library/Tableau/Drivers`
     - Windows: `C:\Program Files\Tableau\Drivers`
     - You need to create the folder if it doesn't already exist
@@ -38,7 +38,7 @@ Requirements
 4. In Tableau Prep Builder: **Connections** ➔ **+** ➔ **To a Server** ➔ **ClickHouse JDBC by ClickHouse, Inc.**
 
 ## Installation (Tableau Server)
-1. Download the [Clickhouse JDBC Driver](https://github.com/ClickHouse/clickhouse-java/releases) (version 0.11.1 recommended; tested with 0.9.6 and 0.11.1. 0.9.8 does not work with this connector, see [#106](https://github.com/ClickHouse/clickhouse-tableau-connector-jdbc/issues/106)), and place the `clickhouse-jdbc-0.11.1-all-dependencies.jar` to:
+1. Download the [Clickhouse JDBC Driver](https://github.com/ClickHouse/clickhouse-java/releases) (version 0.11.1 recommended; tested with 0.9.6 and 0.11.1. 0.9.7 and 0.9.8 do not work with this connector, see [#106](https://github.com/ClickHouse/clickhouse-tableau-connector-jdbc/issues/106)), and place the `clickhouse-jdbc-0.11.1-all-dependencies.jar` to:
     - Linux: `/opt/tableau/tableau_driver/jdbc`
     - Windows: `C:\Program Files\Tableau\Drivers`
     - You need to create the directory if it doesn't already exist

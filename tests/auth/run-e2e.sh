@@ -25,8 +25,7 @@ LOGS="$(mktemp -d)"
 cleanup() { [ -n "${PROXY_PID:-}" ] && kill "$PROXY_PID" 2>/dev/null; docker rm -f "$NAME" >/dev/null 2>&1; rm -rf "$LOGS"; }
 trap cleanup EXIT
 # On failure, show what the server, the proxy and the driver said.
-dump() { echo "--- clickhouse ---"; docker logs --tail 30 "$NAME" 2>&1; echo "--- proxy ---"; tail -30 "$LOGS/proxy.log"
-         echo "--- last java stderr ---"; tail -30 "$LOGS/java.err" 2>/dev/null; }
+dump() { echo "--- clickhouse ---"; docker logs --tail 30 "$NAME" 2>&1; echo "--- proxy ---"; tail -30 "$LOGS/proxy.log" 2>/dev/null; }
 die() { echo "$*"; dump; exit 1; }
 
 docker rm -f "$NAME" >/dev/null 2>&1
@@ -60,7 +59,7 @@ check() {
     FAIL:*) [[ "$out" == FAIL* ]] && grep -Eq "${expect#FAIL:}" <<<"$out" && ok=1 ;;
     *)      [[ "$out" == "$expect" ]] && ok=1 ;;
   esac
-  if [ $ok = 1 ]; then echo "  ok   $label: ${out:0:140}"; else echo "  FAIL $label: expected '$expect', got: $out"; fail=1; fi
+  if [ $ok = 1 ]; then echo "  ok   $label: ${out:0:140}"; else echo "  FAIL $label: expected '$expect', got: $out"; tail -30 "$LOGS/java.err" | sed 's/^/       /'; fail=1; fi
 }
 
 for v in $DRIVER_VERSIONS; do

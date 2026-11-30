@@ -84,7 +84,7 @@ test('the token never ends up in the JDBC URL', () => {
 });
 
 // The tests above run on modern Node; Tableau's connector JS engine is ES5-era.
-test('shipped connector JS uses no ES2015+ syntax', () => {
+test('shipped connector JS has no arrow functions, template literals, let, const or class', () => {
   for (const f of fs.readdirSync(dir).filter(f => f.endsWith('.js'))) {
     const src = fs.readFileSync(path.join(dir, f), 'utf8').replace(/\/\/.*$/gm, '');
     const m = src.match(/=>|`|\b(let|const|class)\s/);
