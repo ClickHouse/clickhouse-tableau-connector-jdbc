@@ -51,12 +51,24 @@ test('JWT mode ignores a username left over from username/password mode', () => 
   assert.strictEqual(p.bearer_token, JWT);
 });
 
-test('JWT mode drops user/password passed via Custom Connection Parameters', () => {
+test('JWT mode drops every other credential passed via Custom Connection Parameters', () => {
   const p = buildProps({ ...base, authentication: 'auth-pass', password: JWT,
-                         'v-custom-connection-params': 'socket_timeout=1000,user=bob,password=x' });
-  assert.ok(!('user' in p));
-  assert.ok(!('password' in p));
+                         'v-custom-connection-params': 'socket_timeout=1000,user=bob,password=x,access_token=t,' +
+                           'ssl_authentication=true,http_header_Authorization=Basic%20x,bearer_token=old' });
+  assert.deepStrictEqual(Object.keys(p).sort(), ['bearer_token', 'socket_timeout', 'ssl']);
+  assert.strictEqual(p.bearer_token, JWT, 'the token from the dialog wins');
   assert.strictEqual(p.socket_timeout, '1000');
+});
+
+test('JWT mode with an empty token sends an empty bearer_token (the server rejects it)', () => {
+  const p = buildProps({ ...base, authentication: 'auth-pass' });
+  assert.strictEqual(p.bearer_token, '');
+  assert.ok(!('user' in p) && !('password' in p));
+});
+
+test('no ssl property when SSL is off', () => {
+  const p = buildProps({ ...base, sslmode: '', authentication: 'auth-pass', password: JWT });
+  assert.ok(!('ssl' in p));
 });
 
 test('JWT mode strips a pasted "Bearer " prefix and whitespace/newlines', () => {
@@ -64,10 +76,20 @@ test('JWT mode strips a pasted "Bearer " prefix and whitespace/newlines', () => 
   assert.strictEqual(p.bearer_token, JWT);
 });
 
+// connectionBuilder.js never reads the password today; this guards against that changing.
 test('the token never ends up in the JDBC URL', () => {
   const url = buildUrl({ ...base, authentication: 'auth-pass', password: JWT })[0];
   assert.ok(!url.includes(JWT), url);
   assert.ok(url.startsWith('jdbc:clickhouse://ch.example.com:8443/?'), url);
+});
+
+// The tests above run on modern Node; Tableau's connector JS engine is ES5-era.
+test('shipped connector JS uses no ES2015+ syntax', () => {
+  for (const f of fs.readdirSync(dir).filter(f => f.endsWith('.js'))) {
+    const src = fs.readFileSync(path.join(dir, f), 'utf8').replace(/\/\/.*$/gm, '');
+    const m = src.match(/=>|`|\b(let|const|class)\s/);
+    assert.ok(!m, f + ' uses ' + (m && m[0]));
+  }
 });
 
 if (failed) { console.log(failed + ' test(s) failed'); process.exit(1); }

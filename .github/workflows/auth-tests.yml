@@ -1,5 +1,6 @@
-# Authentication tests: unit tests of the connector JS, packaging with the same SDK ref the release
-# uses, and an end-to-end run through the real clickhouse-jdbc driver (tests/auth/run-e2e.sh).
+# Authentication tests: unit tests of the connector JS, packaging with the SDK ref and Python version
+# the release uses (release.yml), and an end-to-end run through the real clickhouse-jdbc driver
+# (tests/auth/run-e2e.sh).
 name: Auth tests
 
 on:
@@ -11,15 +12,24 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: auth-tests-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   auth:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.9'
 
       - uses: actions/setup-java@v4
         with:

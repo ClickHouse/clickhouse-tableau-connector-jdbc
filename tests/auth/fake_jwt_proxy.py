@@ -43,6 +43,8 @@ def verify(key, token):
     if not hmac.compare_digest(expected, b64url_decode(sig)):
         raise ValueError('bad signature')
     claims = json.loads(b64url_decode(payload))
+    if not isinstance(claims, dict):
+        raise ValueError('payload is not a JSON object')
     if claims.get('exp', 0) <= time.time():
         raise ValueError('token expired')
     if not claims.get('sub'):

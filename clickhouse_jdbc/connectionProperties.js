@@ -12,11 +12,14 @@
 
     if (attr["authentication"] == "auth-pass") {
         // JWT: the token is entered in the (secure) password field and sent as
-        // "Authorization: Bearer <token>". The driver accepts only one auth method,
-        // so user/password must not be set alongside it.
+        // "Authorization: Bearer <token>". The driver accepts only one auth method, so drop
+        // every other credential, including ones passed via Custom Connection Parameters.
         var token = (attr["password"] || "").replace(/^\s*Bearer\s+/i, "").replace(/\s+/g, "");
-        delete props["user"];
-        delete props["password"];
+        for (var key in props) {
+            if (props.hasOwnProperty(key) && /^(user|password|access_token|ssl_authentication|http_header_authorization)$/i.test(key)) {
+                delete props[key];
+            }
+        }
         props["bearer_token"] = token;
     } else {
         props["user"] = attr["username"];

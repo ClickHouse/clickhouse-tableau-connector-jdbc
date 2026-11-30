@@ -16,7 +16,7 @@ Requirements
 - ClickHouse **20.7+**
 
 ## Installation (Tableau Desktop)
-1. Download the [Clickhouse JDBC Driver](https://github.com/ClickHouse/clickhouse-java/releases) (version 0.11.1 recommended, 0.9.X or later required), and place the `clickhouse-jdbc-0.11.1-all-dependencies.jar` to:
+1. Download the [Clickhouse JDBC Driver](https://github.com/ClickHouse/clickhouse-java/releases) (version 0.11.1 recommended; tested with 0.9.6 and 0.11.1. 0.9.8 does not work with this connector, see [#106](https://github.com/ClickHouse/clickhouse-tableau-connector-jdbc/issues/106)), and place the `clickhouse-jdbc-0.11.1-all-dependencies.jar` to:
     - macOS: `~/Library/Tableau/Drivers`
     - Windows: `C:\Program Files\Tableau\Drivers`
     - You need to create the folder if it doesn't already exist
@@ -27,7 +27,7 @@ Requirements
 4. In Tableau Desktop: **Connect** ➔ **To a Server** ➔ **ClickHouse JDBC by ClickHouse, Inc.**
 
 ## Installation (Tableau Prep Builder)
-1. Download the [Clickhouse JDBC Driver](https://github.com/ClickHouse/clickhouse-java/releases) (version 0.11.1 recommended, 0.9.X or later required), and place the `clickhouse-jdbc-0.11.1-all-dependencies.jar` to:
+1. Download the [Clickhouse JDBC Driver](https://github.com/ClickHouse/clickhouse-java/releases) (version 0.11.1 recommended; tested with 0.9.6 and 0.11.1. 0.9.8 does not work with this connector, see [#106](https://github.com/ClickHouse/clickhouse-tableau-connector-jdbc/issues/106)), and place the `clickhouse-jdbc-0.11.1-all-dependencies.jar` to:
     - macOS: `~/Library/Tableau/Drivers`
     - Windows: `C:\Program Files\Tableau\Drivers`
     - You need to create the folder if it doesn't already exist
@@ -38,7 +38,7 @@ Requirements
 4. In Tableau Prep Builder: **Connections** ➔ **+** ➔ **To a Server** ➔ **ClickHouse JDBC by ClickHouse, Inc.**
 
 ## Installation (Tableau Server)
-1. Download the [Clickhouse JDBC Driver](https://github.com/ClickHouse/clickhouse-java/releases) (version 0.11.1 recommended, 0.9.X or later required), and place the `clickhouse-jdbc-0.11.1-all-dependencies.jar` to:
+1. Download the [Clickhouse JDBC Driver](https://github.com/ClickHouse/clickhouse-java/releases) (version 0.11.1 recommended; tested with 0.9.6 and 0.11.1. 0.9.8 does not work with this connector, see [#106](https://github.com/ClickHouse/clickhouse-tableau-connector-jdbc/issues/106)), and place the `clickhouse-jdbc-0.11.1-all-dependencies.jar` to:
     - Linux: `/opt/tableau/tableau_driver/jdbc`
     - Windows: `C:\Program Files\Tableau\Drivers`
     - You need to create the directory if it doesn't already exist
@@ -67,11 +67,11 @@ Requirements
 ### Authentication
 The **Authentication** drop-down offers two modes:
 - **Username and Password** (default). Workbooks and data sources created with earlier connector versions keep using this mode.
-- **JWT (Access Token)**. Paste the token into the **Password / JWT** field (a leading `Bearer ` is removed). The connector sends it as `Authorization: Bearer <token>`, and no username is sent: ClickHouse takes the user from the token. JWT authentication is available in [ClickHouse Cloud](https://clickhouse.com/docs/concepts/features/security/external-authenticators/jwt). Requires clickhouse-jdbc 0.9.X or later.
+- **JWT (Access Token)**. Paste the token into the **Password / JWT** field (a leading `Bearer ` is removed). The connector sends it as `Authorization: Bearer <token>`, and no username is sent: ClickHouse takes the user from the token. JWT authentication is a [ClickHouse Cloud](https://clickhouse.com/docs/concepts/features/security/external-authenticators/jwt) feature; tokens from your own identity provider need a JWT provider configured on the service (Enterprise plan, ClickHouse 26.4+). Tested with clickhouse-jdbc 0.9.6 and 0.11.1. An empty token is not rejected by the dialog; the connection then fails with an authentication error.
 
-Tableau does not refresh a pasted token. When it expires, live connections and scheduled extract refreshes fail with an authentication error (Code: 516) until a new token is entered, so use this mode with tokens that outlive your sessions and refresh schedules.
+Tableau does not refresh a pasted token. When it expires, live connections and scheduled extract refreshes fail with an authentication error (`Code: 516 ... AUTHENTICATION_FAILED`) until a new token is entered, so use this mode with tokens that outlive your sessions and refresh schedules.
 
-The token is stored like a password: in Tableau's encrypted credential store, never in the workbook or the JDBC URL.
+The token is handled exactly like a password: it is a secure field, saved only where Tableau saves passwords (for example embedded credentials on Tableau Server), and never written to the workbook XML or the JDBC URL.
 
 ### Initial SQL tab
 If the *Set Session ID* checkbox is activated on the Advanced tab (by default), feel free to set session level [settings](https://clickhouse.com/docs/en/operations/settings/settings/) using

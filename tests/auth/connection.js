@@ -9,7 +9,7 @@ const env = process.env;
 const attr = {
   server: env.CH_HOST || '127.0.0.1', port: env.CH_PORT || '8123',
   authentication: env.CH_AUTH || 'auth-user-pass',
-  username: env.CH_USER || 'default', password: env.CH_PASSWORD || '',
+  username: env.CH_USER !== undefined ? env.CH_USER : 'default', password: env.CH_PASSWORD || '',
   sslmode: env.CH_SSLMODE || '', 'v-set-session-id': 'true',
 };
 const url = load('connectionBuilder.js')(attr)[0];

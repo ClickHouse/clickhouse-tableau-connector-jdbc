@@ -28,6 +28,7 @@ public class JdbcConnect {
   static String firstLine(String s) { if (s == null) return "null"; int i = s.indexOf('\n'); return i < 0 ? s : s.substring(0, i); }
 
   // Minimal JSON reading for {"url":"..","props":{"k":"v",..}} with plain string values.
+  // Test-only: values must not contain ',', '}' or '"' (true for the generated tokens and passwords).
   static String str(String j, String k) {
     int i = j.indexOf(':', j.indexOf("\"" + k + "\"")) + 1;
     while (j.charAt(i) != '"') i++;

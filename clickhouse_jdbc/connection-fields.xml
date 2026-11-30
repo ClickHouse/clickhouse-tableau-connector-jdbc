@@ -17,7 +17,8 @@
   </field>
   <!-- Holds the password, or the token in JWT mode: `password` is the only field Tableau stores
        securely, and the packager allows one field per name. Optional because the default
-       ClickHouse user has an empty password. -->
+       ClickHouse user has an empty password. The conditions list both modes on purpose: the
+       field shows in either, and a new mode must be added here explicitly. -->
   <field name='password' label='Password / JWT' category='authentication' value-type='string' secure='true' optional='true'>
     <conditions>
       <condition field='authentication' value='auth-user-pass'/>
