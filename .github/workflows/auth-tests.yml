@@ -1,0 +1,41 @@
+# Authentication tests: unit tests of the connector JS, packaging with the same SDK ref the release
+# uses, and an end-to-end run through the real clickhouse-jdbc driver (tests/auth/run-e2e.sh).
+name: Auth tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  auth:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Unit tests
+        run: node tests/auth/connection_properties.test.js
+
+      - name: Package with the Tableau SDK (validates the connector XML)
+        run: |
+          git clone -q --depth 1 --branch tableau-2023.2 https://github.com/tableau/connector-plugin-sdk.git "$RUNNER_TEMP/sdk"
+          cd "$RUNNER_TEMP/sdk/connector-packager"
+          python3 -m venv .venv && . .venv/bin/activate
+          pip install -q -e .
+          python -m connector_packager.package "$GITHUB_WORKSPACE/clickhouse_jdbc" --dest "$RUNNER_TEMP/taco"
+
+      - name: End-to-end (fake JWT validation in front of ClickHouse)
+        run: tests/auth/run-e2e.sh

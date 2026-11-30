@@ -64,6 +64,15 @@ Requirements
     ```
     - Note that whenever you add, remove, or update a connector, you need to restart the server to see the changes.
 ## Connection tips
+### Authentication
+The **Authentication** drop-down offers two modes:
+- **Username and Password** (default). Workbooks and data sources created with earlier connector versions keep using this mode.
+- **JWT (Access Token)**. Paste the token into the **Password / JWT** field (a leading `Bearer ` is removed). The connector sends it as `Authorization: Bearer <token>`, and no username is sent: ClickHouse takes the user from the token. JWT authentication is available in [ClickHouse Cloud](https://clickhouse.com/docs/concepts/features/security/external-authenticators/jwt). Requires clickhouse-jdbc 0.9.X or later.
+
+Tableau does not refresh a pasted token. When it expires, live connections and scheduled extract refreshes fail with an authentication error (Code: 516) until a new token is entered, so use this mode with tokens that outlive your sessions and refresh schedules.
+
+The token is stored like a password: in Tableau's encrypted credential store, never in the workbook or the JDBC URL.
+
 ### Initial SQL tab
 If the *Set Session ID* checkbox is activated on the Advanced tab (by default), feel free to set session level [settings](https://clickhouse.com/docs/en/operations/settings/settings/) using
 ```
@@ -154,6 +163,10 @@ ClickHouse has a huge number of functions that can be used for data analysis —
 
 ## Tests
 The connector is being tested with the [TDVT framework](https://tableau.github.io/connector-plugin-sdk/docs/tdvt) and currently maintains a 97% coverage ratio.
+
+Authentication is covered by `tests/auth`:
+- `node tests/auth/connection_properties.test.js` unit-tests the connection properties the connector builds.
+- `tests/auth/run-e2e.sh` (needs docker, node, java and python3) connects through the real clickhouse-jdbc driver. Open-source ClickHouse doesn't accept JWTs, so the script puts `fake_jwt_proxy.py` in front of it to check tokens the way ClickHouse Cloud does.
 
 Every PR runs TDVT through the [`TDVT` workflow](.github/workflows/tdvt.yml), which reports the result as
 the `Tableau TDVT` check. PRs from forks and Dependabot run when a maintainer adds the `run-cloud-tests`
