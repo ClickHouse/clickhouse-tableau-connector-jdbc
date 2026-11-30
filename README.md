@@ -12,7 +12,7 @@ This is an extension for Tableau Desktop / Tableau Server that simplifies the pr
 ## Before you install
 
 Requirements
-- Tableau **2020.4+**
+- Tableau **2024.1+** (connector releases before OAuth support work with 2020.4+)
 - ClickHouse **20.7+**
 
 ## Installation (Tableau Desktop)
@@ -65,13 +65,27 @@ Requirements
     - Note that whenever you add, remove, or update a connector, you need to restart the server to see the changes.
 ## Connection tips
 ### Authentication
-The **Authentication** drop-down offers two modes:
+The **Authentication** drop-down offers three modes:
 - **Username and Password** (default). Workbooks and data sources created with earlier connector versions keep using this mode.
 - **JWT (Access Token)**. Paste the token into the **Password / JWT** field (a leading `Bearer ` is removed). The connector sends it as `Authorization: Bearer <token>`, and no username is sent: ClickHouse takes the user from the token. JWT authentication is a [ClickHouse Cloud](https://clickhouse.com/docs/concepts/features/security/external-authenticators/jwt) feature; tokens from your own identity provider need a JWT provider configured on the service (Enterprise plan, ClickHouse 26.4+). Tested with clickhouse-jdbc 0.9.6 and 0.11.1. An empty token is not rejected by the dialog; the connection then fails with an authentication error.
+- **OAuth (Okta / OIDC)**. Sign in through your identity provider; Tableau gets and refreshes the token. Needs a one-time setup, see [below](#oauth-okta--oidc).
 
 Tableau does not refresh a pasted token. When it expires, live connections and scheduled extract refreshes fail with an authentication error (`Code: 516 ... AUTHENTICATION_FAILED`) until a new token is entered, so use this mode with tokens that outlive your sessions and refresh schedules.
 
 The token is handled exactly like a password: it is a secure field, saved only where Tableau saves passwords (for example embedded credentials on Tableau Server), and never written to the workbook XML or the JDBC URL.
+
+#### OAuth (Okta / OIDC)
+With **OAuth (Okta / OIDC)**, Tableau opens your identity provider's sign-in page, receives an access token (a JWT) and a refresh token, and renews the access token by itself, including for scheduled extract refreshes on Tableau Server/Cloud. Each Tableau user connects as themselves. The connector sends the access token to ClickHouse as `Authorization: Bearer <token>`, as in JWT mode.
+
+The connector ships no built-in OAuth client, so each organisation registers its own. For Okta:
+
+1. **Okta:** create an OIDC app (Applications → Create App Integration → OIDC → Web Application) with the *Authorization Code* and *Refresh Token* grants. Add these sign-in redirect URIs: `http://localhost:55556/Callback` … `http://localhost:55559/Callback` for Tableau Desktop / Prep, and `https://<your-tableau-server>/auth/add_oauth_token` for Tableau Server/Cloud. Use a **custom authorization server** (Security → API, e.g. `default`): only custom authorization servers issue JWT access tokens that third parties can verify.
+2. **ClickHouse Cloud:** add a JWT provider to the service (Settings → JWT authentication) with issuer `https://<okta-domain>/oauth2/<auth-server>`, the authorization server's audience (e.g. `api://default`), and JWKS URL `https://<okta-domain>/oauth2/<auth-server>/v1/keys`. ClickHouse creates a user per token subject; see [JWT authentication](https://clickhouse.com/docs/concepts/features/security/external-authenticators/jwt) for roles and grants.
+3. **Tableau:** fill the placeholders in [`oauth/okta-oauth-config.xml`](oauth/okta-oauth-config.xml), then:
+    - Tableau Server/Cloud: as a site admin, go to Settings → OAuth Clients Registry → Add OAuth Client, choose *ClickHouse JDBC*, upload the file and enter the Okta app's client ID, client secret and the redirect URL above.
+    - Tableau Desktop / Prep: copy the file to `My Tableau Repository/OAuthConfigs` (or `My Tableau Prep Repository/OAuthConfigs`) and restart Tableau.
+
+Other OIDC providers work the same way with their own authorize/token URLs in the file, as long as their access tokens are JWTs that ClickHouse Cloud can verify.
 
 ### Initial SQL tab
 If the *Set Session ID* checkbox is activated on the Advanced tab (by default), feel free to set session level [settings](https://clickhouse.com/docs/en/operations/settings/settings/) using

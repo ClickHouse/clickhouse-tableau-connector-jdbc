@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Custom OAuth config for the ClickHouse JDBC connector with Okta (Tableau 2024.1+).
+  Replace the three placeholders, then register it (see README "OAuth (Okta / OIDC)"):
+    YOUR_OKTA_DOMAIN   e.g. example.okta.com
+    YOUR_AUTH_SERVER   Okta custom authorization server ID, e.g. default. It must be a custom
+                       authorization server: only those issue JWT access tokens that ClickHouse
+                       Cloud can verify.
+    YOUR_CLIENT_ID     client ID of the Okta OIDC app (authorization code + PKCE). Only needed
+                       for Tableau Desktop / Prep; Tableau Server and Cloud take the client ID
+                       and secret from the site's OAuth client registration.
+-->
+<pluginOAuthConfig>
+  <dbclass>clickhouse_jdbc</dbclass>
+  <oauthConfigId>custom_clickhouse_okta</oauthConfigId>
+  <configLabel>Okta</configLabel>
+  <clientIdDesktop>YOUR_CLIENT_ID</clientIdDesktop>
+  <redirectUrisDesktop>http://localhost:55556/Callback</redirectUrisDesktop>
+  <redirectUrisDesktop>http://localhost:55557/Callback</redirectUrisDesktop>
+  <redirectUrisDesktop>http://localhost:55558/Callback</redirectUrisDesktop>
+  <redirectUrisDesktop>http://localhost:55559/Callback</redirectUrisDesktop>
+  <authUri>https://YOUR_OKTA_DOMAIN/oauth2/YOUR_AUTH_SERVER/v1/authorize</authUri>
+  <tokenUri>https://YOUR_OKTA_DOMAIN/oauth2/YOUR_AUTH_SERVER/v1/token</tokenUri>
+  <scopes>openid</scopes>
+  <scopes>email</scopes>
+  <scopes>profile</scopes>
+  <scopes>offline_access</scopes>
+  <capabilities>
+    <entry><key>OAUTH_CAP_FIXED_PORT_IN_CALLBACK_URL</key><value>true</value></entry>
+    <entry><key>OAUTH_CAP_REQUIRE_PKCE</key><value>true</value></entry>
+    <entry><key>OAUTH_CAP_PKCE_REQUIRES_CODE_CHALLENGE_METHOD</key><value>true</value></entry>
+    <entry><key>OAUTH_CAP_SUPPORTS_STATE</key><value>true</value></entry>
+    <entry><key>OAUTH_CAP_CLIENT_SECRET_IN_URL_QUERY_PARAM</key><value>false</value></entry>
+    <entry><key>OAUTH_CAP_SUPPORTS_GET_USERINFO_FROM_ID_TOKEN</key><value>true</value></entry>
+  </capabilities>
+  <accessTokenResponseMaps>
+    <entry><key>ACCESSTOKEN</key><value>access_token</value></entry>
+    <entry><key>REFRESHTOKEN</key><value>refresh_token</value></entry>
+    <entry><key>id-token</key><value>id_token</value></entry>
+    <entry><key>access-token-issue-time</key><value>issued_at</value></entry>
+    <entry><key>access-token-expires-in</key><value>expires_in</value></entry>
+    <entry><key>username</key><value>preferred_username</value></entry>
+  </accessTokenResponseMaps>
+</pluginOAuthConfig>

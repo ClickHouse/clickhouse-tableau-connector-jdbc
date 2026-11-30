@@ -76,6 +76,23 @@ test('JWT mode strips a pasted "Bearer " prefix and whitespace/newlines', () => 
   assert.strictEqual(p.bearer_token, JWT);
 });
 
+test('OAuth mode sends the access token Tableau got from the IdP as bearer_token', () => {
+  const p = buildProps({ ...base, authentication: 'oauth', ACCESSTOKEN: JWT, username: 'alice@example.com',
+                         password: 'ignored', 'v-custom-connection-params': 'user=bob,access_token=t' });
+  assert.strictEqual(p.bearer_token, JWT);
+  assert.deepStrictEqual(Object.keys(p).sort(), ['bearer_token', 'ssl']);
+});
+
+test('OAuth mode without an access token sends an empty bearer_token (never the password)', () => {
+  const p = buildProps({ ...base, authentication: 'oauth', password: 'not-a-token' });
+  assert.strictEqual(p.bearer_token, '');
+});
+
+test('the OAuth token never ends up in the JDBC URL', () => {
+  const url = buildUrl({ ...base, authentication: 'oauth', ACCESSTOKEN: JWT })[0];
+  assert.ok(!url.includes(JWT), url);
+});
+
 // connectionBuilder.js never reads the password today; this guards against that changing.
 test('the token never ends up in the JDBC URL', () => {
   const url = buildUrl({ ...base, authentication: 'auth-pass', password: JWT })[0];

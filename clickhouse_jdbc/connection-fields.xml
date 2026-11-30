@@ -8,6 +8,7 @@
     <selection-group>
       <option value='auth-user-pass' label='Username and Password'/>
       <option value='auth-pass' label='JWT (Access Token)'/>
+      <option value='oauth' label='OAuth (Okta / OIDC)'/>
     </selection-group>
   </field>
   <field name='username' label='Username' category='authentication' value-type='string'>
