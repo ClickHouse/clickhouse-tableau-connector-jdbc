@@ -124,6 +124,7 @@ def main():
     s.add_argument('--listen', type=int, required=True)
     s.add_argument('--upstream', required=True)
     s.add_argument('--key', required=True)
+    s.add_argument('--bind', default='127.0.0.1', help='address to listen on (0.0.0.0 inside a container)')
     s.add_argument('--log', action='store_true')
     m = sub.add_parser('mint')
     m.add_argument('--key', required=True)
@@ -133,7 +134,7 @@ def main():
     if a.cmd == 'mint':
         print(mint(a.key, a.sub, a.exp_seconds))
         return
-    server = http.server.ThreadingHTTPServer(('127.0.0.1', a.listen), make_handler(a.upstream, a.key, a.log))
+    server = http.server.ThreadingHTTPServer((a.bind, a.listen), make_handler(a.upstream, a.key, a.log))
     server.serve_forever()
 
 

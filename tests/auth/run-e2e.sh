@@ -13,7 +13,7 @@ set -uo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 # 0.9.8 is left out of the default list: on main it rejects the connector's typeMappings URL
 # parameter for every auth mode (issue #106), which has nothing to do with authentication.
-DRIVER_VERSIONS="${DRIVER_VERSIONS:-0.9.6 0.11.2}"; DRIVER_VERSIONS="${DRIVER_VERSIONS//,/ }"
+DRIVER_VERSIONS="${DRIVER_VERSIONS:-0.9.6 0.11.1}"; DRIVER_VERSIONS="${DRIVER_VERSIONS//,/ }"
 # Pinned: driver 0.9.6 fails on ClickHouse 26.11 ("Invalid LZ4 magic byte") in every auth mode.
 CH_IMAGE="${CH_IMAGE:-clickhouse/clickhouse-server:26.6}"
 CH_PORT="${CH_PORT:-18124}"; PROXY_PORT="${PROXY_PORT:-18125}"
