@@ -1,7 +1,7 @@
-# Authentication tests: unit tests of the connector JS, and packaging with the SDK ref the release
-# uses (release.yml), which validates the connector XML.
+# Quick checks on every PR, no secrets: unit tests of the connector JS, and packaging with the SDK
+# ref the release uses (release.yml), which validates the connector XML. TDVT runs in tdvt.yml.
 # Python 3.10 is the oldest setup-python offers on ubuntu-latest (26.04); release.yml asks for 3.9.
-name: Auth tests
+name: Tests
 
 on:
   pull_request:
@@ -13,11 +13,11 @@ permissions:
   contents: read
 
 concurrency:
-  group: auth-tests-${{ github.event.pull_request.number || github.ref }}
+  group: tests-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  auth:
+  tests:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
