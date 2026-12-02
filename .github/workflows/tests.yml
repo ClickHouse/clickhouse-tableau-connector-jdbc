@@ -36,7 +36,7 @@ jobs:
 
       - name: Package with the Tableau SDK (validates the connector XML)
         run: |
-          git clone -q --depth 1 --branch tableau-2023.2 https://github.com/tableau/connector-plugin-sdk.git "$RUNNER_TEMP/sdk"
+          git clone -q --depth 1 --branch tableau-2024.2 https://github.com/tableau/connector-plugin-sdk.git "$RUNNER_TEMP/sdk"
           cd "$RUNNER_TEMP/sdk/connector-packager"
           python3 -m venv .venv && . .venv/bin/activate
           pip install -q -e .
