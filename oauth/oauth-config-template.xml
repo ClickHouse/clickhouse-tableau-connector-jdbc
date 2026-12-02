@@ -6,7 +6,7 @@
     YOUR_IDP_NAME        label users see when picking the OAuth client, e.g. Okta
     YOUR_AUTHORIZE_URL   the provider's OAuth 2.0 authorization endpoint
     YOUR_TOKEN_URL       the provider's OAuth 2.0 token endpoint
-    YOUR_CLIENT_ID       Tableau Desktop / Prep only (not verified yet): client ID of a public
+    YOUR_CLIENT_ID       Tableau Desktop / Prep only: client ID of a public
                          OIDC app (authorization code + PKCE, no client secret, e.g. an Okta
                          Native app). Tableau Server takes the client ID and secret from the site's
                          OAuth client registration, so for Server alone this can stay as is.
@@ -37,7 +37,9 @@
     <entry><key>OAUTH_CAP_REQUIRE_PKCE</key><value>true</value></entry>
     <entry><key>OAUTH_CAP_PKCE_REQUIRES_CODE_CHALLENGE_METHOD</key><value>true</value></entry>
     <entry><key>OAUTH_CAP_SUPPORTS_STATE</key><value>true</value></entry>
-    <entry><key>OAUTH_CAP_CLIENT_SECRET_IN_URL_QUERY_PARAM</key><value>false</value></entry>
+    <!-- true: send client_id (and the secret, if any) in the token request body. Tableau Desktop
+         fails with a public client (no secret) when this is false (error 84223ADA). -->
+    <entry><key>OAUTH_CAP_CLIENT_SECRET_IN_URL_QUERY_PARAM</key><value>true</value></entry>
     <entry><key>OAUTH_CAP_SUPPORTS_GET_USERINFO_FROM_ID_TOKEN</key><value>true</value></entry>
   </capabilities>
   <accessTokenResponseMaps>
