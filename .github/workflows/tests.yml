@@ -41,6 +41,6 @@ jobs:
           python3 -m venv .venv && . .venv/bin/activate
           pip install -q -e .
           python -m connector_packager.package "$GITHUB_WORKSPACE/clickhouse_jdbc" --dest "$RUNNER_TEMP/taco"
-          # The Okta OAuth template is not packaged; validate it against the SDK schema.
+          # The OAuth config template is not packaged; validate it against the SDK schema.
           sudo apt-get install -y -qq libxml2-utils >/dev/null
           xmllint --noout --schema "$RUNNER_TEMP/sdk/validation/oauth_config.xsd" "$GITHUB_WORKSPACE/oauth/oauth-config-template.xml"

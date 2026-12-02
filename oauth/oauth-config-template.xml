@@ -6,9 +6,10 @@
     YOUR_IDP_NAME        label users see when picking the OAuth client, e.g. Okta
     YOUR_AUTHORIZE_URL   the provider's OAuth 2.0 authorization endpoint
     YOUR_TOKEN_URL       the provider's OAuth 2.0 token endpoint
-    YOUR_CLIENT_ID       client ID of the provider's OIDC app (authorization code + PKCE). Only
-                         needed for Tableau Desktop / Prep; Tableau Server and Cloud take the
-                         client ID and secret from the site's OAuth client registration.
+    YOUR_CLIENT_ID       Tableau Desktop / Prep only (not verified yet): client ID of a public
+                         OIDC app (authorization code + PKCE, no client secret, e.g. an Okta
+                         Native app). Tableau Server takes the client ID and secret from the site's
+                         OAuth client registration, so for Server alone this can stay as is.
   Example for Okta (use a custom authorization server, e.g. default: only those issue JWT access
   tokens that third parties can verify):
     YOUR_AUTHORIZE_URL   https://example.okta.com/oauth2/default/v1/authorize
