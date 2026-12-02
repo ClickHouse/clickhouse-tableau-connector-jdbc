@@ -12,11 +12,11 @@ This is an extension for Tableau Desktop / Tableau Server that simplifies the pr
 ## Before you install
 
 Requirements
-- Tableau **2020.4+**
+- Tableau **2024.1+** (connector releases before OAuth support work with 2020.4+)
 - ClickHouse **20.7+**
 
 ## Installation (Tableau Desktop)
-1. Download the [Clickhouse JDBC Driver](https://github.com/ClickHouse/clickhouse-java/releases) (version 0.9.X required), and place the `clickhouse-jdbc-0.9.X-all-dependencies.jar` to:
+1. Download the [Clickhouse JDBC Driver](https://github.com/ClickHouse/clickhouse-java/releases) (version 0.11.1 recommended; 0.9.7 and 0.9.8 do not work with this connector, see [#106](https://github.com/ClickHouse/clickhouse-tableau-connector-jdbc/issues/106)), and place the `clickhouse-jdbc-0.11.1-all-dependencies.jar` to:
     - macOS: `~/Library/Tableau/Drivers`
     - Windows: `C:\Program Files\Tableau\Drivers`
     - You need to create the folder if it doesn't already exist
@@ -27,7 +27,7 @@ Requirements
 4. In Tableau Desktop: **Connect** ➔ **To a Server** ➔ **ClickHouse JDBC by ClickHouse, Inc.**
 
 ## Installation (Tableau Prep Builder)
-1. Download the [Clickhouse JDBC Driver](https://github.com/ClickHouse/clickhouse-java/releases) (version 0.9.X required), and place the `clickhouse-jdbc-0.9.X-all-dependencies.jar` to:
+1. Download the [Clickhouse JDBC Driver](https://github.com/ClickHouse/clickhouse-java/releases) (version 0.11.1 recommended; 0.9.7 and 0.9.8 do not work with this connector, see [#106](https://github.com/ClickHouse/clickhouse-tableau-connector-jdbc/issues/106)), and place the `clickhouse-jdbc-0.11.1-all-dependencies.jar` to:
     - macOS: `~/Library/Tableau/Drivers`
     - Windows: `C:\Program Files\Tableau\Drivers`
     - You need to create the folder if it doesn't already exist
@@ -38,7 +38,7 @@ Requirements
 4. In Tableau Prep Builder: **Connections** ➔ **+** ➔ **To a Server** ➔ **ClickHouse JDBC by ClickHouse, Inc.**
 
 ## Installation (Tableau Server)
-1. Download the [Clickhouse JDBC Driver](https://github.com/ClickHouse/clickhouse-java/releases) (version 0.9.X required), and place the `clickhouse-jdbc-0.9.X-all-dependencies.jar` to:
+1. Download the [Clickhouse JDBC Driver](https://github.com/ClickHouse/clickhouse-java/releases) (version 0.11.1 recommended; 0.9.7 and 0.9.8 do not work with this connector, see [#106](https://github.com/ClickHouse/clickhouse-tableau-connector-jdbc/issues/106)), and place the `clickhouse-jdbc-0.11.1-all-dependencies.jar` to:
     - Linux: `/opt/tableau/tableau_driver/jdbc`
     - Windows: `C:\Program Files\Tableau\Drivers`
     - You need to create the directory if it doesn't already exist
@@ -64,6 +64,34 @@ Requirements
     ```
     - Note that whenever you add, remove, or update a connector, you need to restart the server to see the changes.
 ## Connection tips
+### Authentication
+The **Authentication** drop-down offers three modes:
+- **Username and Password** (default). Workbooks and data sources created with earlier connector versions keep using this mode.
+- **JWT (Access Token)**. Paste the token into the **Password / JWT** field (a leading `Bearer ` is removed). The connector sends it as `Authorization: Bearer <token>`, and no username is sent: ClickHouse takes the user from the token. JWT authentication is a [ClickHouse Cloud](https://clickhouse.com/docs/concepts/features/security/external-authenticators/jwt) feature; tokens from your own identity provider need a JWT provider configured on the service (Enterprise plan, ClickHouse 26.4+). An empty token is not rejected by the dialog; the connection then fails with an authentication error.
+    - Tableau does not refresh a pasted token. When it expires, live connections and scheduled extract refreshes fail with an authentication error (`Code: 516 ... AUTHENTICATION_FAILED`) until a new token is entered, so use JWT mode with tokens that outlive your sessions and refresh schedules.
+    - The pasted token is handled exactly like a password: it is a secure field, saved only where Tableau saves passwords (for example embedded credentials on Tableau Server), and never written to the workbook XML or the JDBC URL.
+- **OAuth (Okta / OIDC)**. Sign in through your identity provider; Tableau gets and refreshes the token. Needs a one-time setup, see [below](#oauth-okta--oidc).
+
+#### OAuth (Okta / OIDC)
+With **OAuth (Okta / OIDC)**, Tableau opens your identity provider's sign-in page, receives an access token (a JWT) and a refresh token, and renews the access token by itself when it expires. The connector sends the access token to ClickHouse as `Authorization: Bearer <token>`, as in JWT mode. Each Tableau user who signs in connects as themselves; a data source published with an embedded credential runs every viewer's queries as the publisher.
+
+Tableau Cloud does not load custom connectors like this one (except through Tableau Bridge).
+
+The connector ships no built-in OAuth client, so each organisation registers its own. For Okta:
+
+1. **Okta:**
+    - Tableau Server: create an OIDC app (Applications → Create App Integration → OIDC → *Web Application*) with the *Authorization Code* and *Refresh Token* grants and the sign-in redirect URI `https://<your-tableau-server>/auth/add_oauth_token`.
+    - Tableau Desktop / Prep: the template carries no client secret (a desktop app cannot keep one), so create a separate *Native Application* (Authorization Code with PKCE, *Refresh Token*, no client secret) with the redirect URIs `http://localhost:55556/Callback` … `http://localhost:55559/Callback`.
+    - Use a **custom authorization server** (Security → API, e.g. `default`): only custom authorization servers issue JWT access tokens that third parties can verify. Add the app(s) to one of its access policies, with a rule that allows the *Authorization Code* grant and the scopes the template requests (`openid email profile offline_access`). Tableau gets a refresh token only if the app has the *Refresh Token* grant and the `offline_access` scope is allowed.
+2. **ClickHouse Cloud:** add a JWT provider to the service (Settings → Security → JWT authentication) with issuer `https://<okta-domain>/oauth2/<auth-server>`, the authorization server's audience (e.g. `api://default`), and JWKS URL `https://<okta-domain>/oauth2/<auth-server>/v1/keys`. ClickHouse creates a user for each token subject and set of role/grant claims, so one person can appear as several `JWT::…` users when their claims change; see [JWT authentication](https://clickhouse.com/docs/concepts/features/security/external-authenticators/jwt).
+    - **Permissions come from the token.** These users are read-only (`GRANT` to them fails with `Code: 495`), so give them access through a roles claim: create a ClickHouse role with the grants you need (e.g. `CREATE ROLE tableau_reader; GRANT SELECT ON mydb.* TO tableau_reader`), then put that role's name in a claim of the access token. Without it, the user sees no tables.
+    - **Okta does not allow `:` in claim names**, so it cannot issue the default `clickhouse:roles` claim. In the Okta authorization server add a claim such as `clickhouse_roles` (Security → API → `<auth-server>` → Claims; token type *Access Token*; value type *Expression*, e.g. `{"tableau_reader"}`, which Okta emits as the JSON array `["tableau_reader"]`), and set the provider's **Roles claim** in ClickHouse Cloud to `clickhouse_roles`.
+3. **Tableau:** fill the placeholders in [`oauth/oauth-config-template.xml`](oauth/oauth-config-template.xml). For Okta: `YOUR_IDP_NAME` = `Okta`, `YOUR_AUTHORIZE_URL` = `https://<okta-domain>/oauth2/<auth-server>/v1/authorize`, `YOUR_TOKEN_URL` = `https://<okta-domain>/oauth2/<auth-server>/v1/token`, and `YOUR_CLIENT_ID` = the Native app's client ID (Desktop / Prep only; for Tableau Server alone it can stay as is). Then:
+    - Tableau Server: as a site admin, go to Settings → OAuth Clients Registry → Add OAuth Client, choose *ClickHouse JDBC*, upload the file and enter the Web app's client ID, client secret and the redirect URL above, then click **Save** on the settings page.
+    - Tableau Desktop / Prep: copy the file to `My Tableau Repository/OAuthConfigs` (or `My Tableau Prep Repository/OAuthConfigs`) and restart Tableau.
+
+Other OIDC providers use the same template with their own authorize/token URLs, as long as their access tokens are JWTs that ClickHouse Cloud can verify.
+
 ### Initial SQL tab
 If the *Set Session ID* checkbox is activated on the Advanced tab (by default), feel free to set session level [settings](https://clickhouse.com/docs/en/operations/settings/settings/) using
 ```
@@ -154,6 +182,8 @@ ClickHouse has a huge number of functions that can be used for data analysis —
 
 ## Tests
 The connector is being tested with the [TDVT framework](https://tableau.github.io/connector-plugin-sdk/docs/tdvt) and currently maintains a 97% coverage ratio.
+
+`node tests/auth/connection_properties.test.js` unit-tests the connection properties the connector builds for each authentication mode. It runs on every PR in the [`Tests` workflow](.github/workflows/tests.yml), together with packaging the connector with the Tableau SDK.
 
 Every PR runs TDVT through the [`TDVT` workflow](.github/workflows/tdvt.yml), which reports the result as
 the `Tableau TDVT` check. PRs from forks and Dependabot run when a maintainer adds the `run-cloud-tests`

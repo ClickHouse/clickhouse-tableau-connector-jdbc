@@ -4,9 +4,26 @@
     <validation-rule reg-exp='^(([a-zA-Z0-9\-]|[a-zA-Z0-9\-][a-zA-Z0-9\-]*[a-zA-Z0-9])\.)*([A-Za-z0-9\-]|[A-Za-z0-9\-][A-Za-z0-9\-]*[A-Za-z0-9])$'/>
   </field>
   <field name='port' label='Port' category='endpoint' value-type='string' default-value=''/>
-  <field name='authentication' label='Authentication' category='authentication' value-type='string' editable='false' default-value='auth-user-pass'/>
-  <field name='username' label='Username' category='authentication' value-type='string'/>
-  <field name='password' label='Password' category='authentication' value-type='string' secure='true' optional='true'/>
+  <field name='authentication' label='Authentication' category='authentication' value-type='selection' default-value='auth-user-pass'>
+    <selection-group>
+      <option value='auth-user-pass' label='Username and Password'/>
+      <option value='auth-pass' label='JWT (Access Token)'/>
+      <option value='oauth' label='OAuth (Okta / OIDC)'/>
+    </selection-group>
+  </field>
+  <field name='username' label='Username' category='authentication' value-type='string'>
+    <conditions>
+      <condition field='authentication' value='auth-user-pass'/>
+    </conditions>
+  </field>
+  <!-- Password, or the token in JWT mode: only the field named password can be secure.
+       Optional because the default ClickHouse user has an empty password. -->
+  <field name='password' label='Password / JWT' category='authentication' value-type='string' secure='true' optional='true'>
+    <conditions>
+      <condition field='authentication' value='auth-user-pass'/>
+      <condition field='authentication' value='auth-pass'/>
+    </conditions>
+  </field>
   <field name='sslmode' label='SSL' value-type='boolean' category='general' default-value=''>
     <boolean-options>
       <false-value value=''/>

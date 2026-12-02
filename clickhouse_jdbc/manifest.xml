@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8' ?>
-<connector-plugin class='clickhouse_jdbc' superclass='jdbc' plugin-version='0.3.1' name='ClickHouse JDBC' version='18.1' min-version-tableau='2020.4'>
+<connector-plugin class='clickhouse_jdbc' superclass='jdbc' plugin-version='0.3.1' name='ClickHouse JDBC' version='18.1' min-version-tableau='2024.1'>
   <vendor-information>
     <company name='ClickHouse, Inc.'/>
     <support-link url='https://github.com/ClickHouse/clickhouse-tableau-connector-jdbc/issues'/>
@@ -53,4 +53,6 @@
   <connection-metadata file='connection-metadata.xml'/>
   <connection-resolver file='connectionResolver.tdr'/>
   <dialect file='dialect.tdd'/>
+  <!-- OAuth with no built-in client: each admin registers their own IdP app (see oauth/). -->
+  <oauth-config file='null_config'/>
 </connector-plugin>

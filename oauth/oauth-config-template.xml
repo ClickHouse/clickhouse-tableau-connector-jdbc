@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Custom OAuth config for the ClickHouse JDBC connector with any OIDC identity provider
+  (Tableau 2024.1+). Replace the placeholders, then register it (see README "OAuth (Okta / OIDC)").
+  The identity provider must issue access tokens that are JWTs ClickHouse Cloud can verify.
+    YOUR_IDP_NAME        label users see when picking the OAuth client, e.g. Okta (letters,
+                         digits, spaces, _ and - only)
+    YOUR_AUTHORIZE_URL   the provider's OAuth 2.0 authorization endpoint
+    YOUR_TOKEN_URL       the provider's OAuth 2.0 token endpoint
+    YOUR_CLIENT_ID       Tableau Desktop / Prep only: client ID of a public OIDC app
+                         (authorization code + PKCE, no client secret, e.g. an Okta Native app).
+                         Tableau Server takes the client ID and secret from the site's OAuth
+                         client registration, so for Server alone this can stay as is.
+  Example for Okta (use a custom authorization server, e.g. default: only those issue JWT access
+  tokens that third parties can verify):
+    YOUR_AUTHORIZE_URL   https://example.okta.com/oauth2/default/v1/authorize
+    YOUR_TOKEN_URL       https://example.okta.com/oauth2/default/v1/token
+  Everything else below is standard OAuth / OIDC and normally stays as is; some providers need a
+  different username claim or an extra scope. To register several providers on one site, give
+  each copy its own oauthConfigId (it must start with custom_ and be at most 36 characters).
+-->
+<pluginOAuthConfig>
+  <dbclass>clickhouse_jdbc</dbclass>
+  <oauthConfigId>custom_clickhouse_oidc</oauthConfigId>
+  <configLabel>YOUR_IDP_NAME</configLabel>
+  <clientIdDesktop>YOUR_CLIENT_ID</clientIdDesktop>
+  <redirectUrisDesktop>http://localhost:55556/Callback</redirectUrisDesktop>
+  <redirectUrisDesktop>http://localhost:55557/Callback</redirectUrisDesktop>
+  <redirectUrisDesktop>http://localhost:55558/Callback</redirectUrisDesktop>
+  <redirectUrisDesktop>http://localhost:55559/Callback</redirectUrisDesktop>
+  <authUri>YOUR_AUTHORIZE_URL</authUri>
+  <tokenUri>YOUR_TOKEN_URL</tokenUri>
+  <scopes>openid</scopes>
+  <scopes>email</scopes>
+  <scopes>profile</scopes>
+  <scopes>offline_access</scopes>
+  <capabilities>
+    <entry><key>OAUTH_CAP_FIXED_PORT_IN_CALLBACK_URL</key><value>true</value></entry>
+    <entry><key>OAUTH_CAP_REQUIRE_PKCE</key><value>true</value></entry>
+    <entry><key>OAUTH_CAP_PKCE_REQUIRES_CODE_CHALLENGE_METHOD</key><value>true</value></entry>
+    <entry><key>OAUTH_CAP_SUPPORTS_STATE</key><value>true</value></entry>
+    <!-- true: send client_id (and the secret, if any) in the token request body. Tableau Desktop
+         fails with a public client (no secret) when this is false (error 84223ADA). -->
+    <entry><key>OAUTH_CAP_CLIENT_SECRET_IN_URL_QUERY_PARAM</key><value>true</value></entry>
+    <entry><key>OAUTH_CAP_SUPPORTS_GET_USERINFO_FROM_ID_TOKEN</key><value>true</value></entry>
+  </capabilities>
+  <accessTokenResponseMaps>
+    <entry><key>ACCESSTOKEN</key><value>access_token</value></entry>
+    <entry><key>REFRESHTOKEN</key><value>refresh_token</value></entry>
+    <entry><key>id-token</key><value>id_token</value></entry>
+    <entry><key>access-token-issue-time</key><value>issued_at</value></entry>
+    <entry><key>access-token-expires-in</key><value>expires_in</value></entry>
+    <entry><key>username</key><value>preferred_username</value></entry>
+  </accessTokenResponseMaps>
+</pluginOAuthConfig>
