@@ -42,5 +42,5 @@ jobs:
           pip install -q -e .
           python -m connector_packager.package "$GITHUB_WORKSPACE/clickhouse_jdbc" --dest "$RUNNER_TEMP/taco"
           # The OAuth config template is not packaged; validate it against the SDK schema.
-          sudo apt-get install -y -qq libxml2-utils >/dev/null
+          sudo apt-get update -qq && sudo apt-get install -y -qq libxml2-utils >/dev/null
           xmllint --noout --schema "$RUNNER_TEMP/sdk/validation/oauth_config.xsd" "$GITHUB_WORKSPACE/oauth/oauth-config-template.xml"

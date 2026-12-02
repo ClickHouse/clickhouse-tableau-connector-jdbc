@@ -3,19 +3,21 @@
   Custom OAuth config for the ClickHouse JDBC connector with any OIDC identity provider
   (Tableau 2024.1+). Replace the placeholders, then register it (see README "OAuth (Okta / OIDC)").
   The identity provider must issue access tokens that are JWTs ClickHouse Cloud can verify.
-    YOUR_IDP_NAME        label users see when picking the OAuth client, e.g. Okta
+    YOUR_IDP_NAME        label users see when picking the OAuth client, e.g. Okta (letters,
+                         digits, spaces, _ and - only)
     YOUR_AUTHORIZE_URL   the provider's OAuth 2.0 authorization endpoint
     YOUR_TOKEN_URL       the provider's OAuth 2.0 token endpoint
-    YOUR_CLIENT_ID       Tableau Desktop / Prep only: client ID of a public
-                         OIDC app (authorization code + PKCE, no client secret, e.g. an Okta
-                         Native app). Tableau Server takes the client ID and secret from the site's
-                         OAuth client registration, so for Server alone this can stay as is.
+    YOUR_CLIENT_ID       Tableau Desktop / Prep only: client ID of a public OIDC app
+                         (authorization code + PKCE, no client secret, e.g. an Okta Native app).
+                         Tableau Server takes the client ID and secret from the site's OAuth
+                         client registration, so for Server alone this can stay as is.
   Example for Okta (use a custom authorization server, e.g. default: only those issue JWT access
   tokens that third parties can verify):
     YOUR_AUTHORIZE_URL   https://example.okta.com/oauth2/default/v1/authorize
     YOUR_TOKEN_URL       https://example.okta.com/oauth2/default/v1/token
-  Everything else below is standard OAuth / OIDC and normally stays as is. To register several
-  providers on one site, give each copy its own oauthConfigId (it must start with custom_).
+  Everything else below is standard OAuth / OIDC and normally stays as is; some providers need a
+  different username claim or an extra scope. To register several providers on one site, give
+  each copy its own oauthConfigId (it must start with custom_ and be at most 36 characters).
 -->
 <pluginOAuthConfig>
   <dbclass>clickhouse_jdbc</dbclass>
