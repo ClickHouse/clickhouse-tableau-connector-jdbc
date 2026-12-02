@@ -1,26 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Custom OAuth config for the ClickHouse JDBC connector with Okta (Tableau 2024.1+).
-  Replace the three placeholders, then register it (see README "OAuth (Okta / OIDC)"):
-    YOUR_OKTA_DOMAIN   e.g. example.okta.com
-    YOUR_AUTH_SERVER   Okta custom authorization server ID, e.g. default. It must be a custom
-                       authorization server: only those issue JWT access tokens that ClickHouse
-                       Cloud can verify.
-    YOUR_CLIENT_ID     client ID of the Okta OIDC app (authorization code + PKCE). Only needed
-                       for Tableau Desktop / Prep; Tableau Server and Cloud take the client ID
-                       and secret from the site's OAuth client registration.
+  Custom OAuth config for the ClickHouse JDBC connector with any OIDC identity provider
+  (Tableau 2024.1+). Replace the placeholders, then register it (see README "OAuth (Okta / OIDC)").
+  The identity provider must issue access tokens that are JWTs ClickHouse Cloud can verify.
+    YOUR_IDP_NAME        label users see when picking the OAuth client, e.g. Okta
+    YOUR_AUTHORIZE_URL   the provider's OAuth 2.0 authorization endpoint
+    YOUR_TOKEN_URL       the provider's OAuth 2.0 token endpoint
+    YOUR_CLIENT_ID       client ID of the provider's OIDC app (authorization code + PKCE). Only
+                         needed for Tableau Desktop / Prep; Tableau Server and Cloud take the
+                         client ID and secret from the site's OAuth client registration.
+  Example for Okta (use a custom authorization server, e.g. default: only those issue JWT access
+  tokens that third parties can verify):
+    YOUR_AUTHORIZE_URL   https://example.okta.com/oauth2/default/v1/authorize
+    YOUR_TOKEN_URL       https://example.okta.com/oauth2/default/v1/token
+  Everything else below is standard OAuth / OIDC and normally stays as is. To register several
+  providers on one site, give each copy its own oauthConfigId (it must start with custom_).
 -->
 <pluginOAuthConfig>
   <dbclass>clickhouse_jdbc</dbclass>
-  <oauthConfigId>custom_clickhouse_okta</oauthConfigId>
-  <configLabel>Okta</configLabel>
+  <oauthConfigId>custom_clickhouse_oidc</oauthConfigId>
+  <configLabel>YOUR_IDP_NAME</configLabel>
   <clientIdDesktop>YOUR_CLIENT_ID</clientIdDesktop>
   <redirectUrisDesktop>http://localhost:55556/Callback</redirectUrisDesktop>
   <redirectUrisDesktop>http://localhost:55557/Callback</redirectUrisDesktop>
   <redirectUrisDesktop>http://localhost:55558/Callback</redirectUrisDesktop>
   <redirectUrisDesktop>http://localhost:55559/Callback</redirectUrisDesktop>
-  <authUri>https://YOUR_OKTA_DOMAIN/oauth2/YOUR_AUTH_SERVER/v1/authorize</authUri>
-  <tokenUri>https://YOUR_OKTA_DOMAIN/oauth2/YOUR_AUTH_SERVER/v1/token</tokenUri>
+  <authUri>YOUR_AUTHORIZE_URL</authUri>
+  <tokenUri>YOUR_TOKEN_URL</tokenUri>
   <scopes>openid</scopes>
   <scopes>email</scopes>
   <scopes>profile</scopes>

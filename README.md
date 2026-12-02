@@ -83,11 +83,11 @@ The connector ships no built-in OAuth client, so each organisation registers its
 2. **ClickHouse Cloud:** add a JWT provider to the service (Settings → JWT authentication) with issuer `https://<okta-domain>/oauth2/<auth-server>`, the authorization server's audience (e.g. `api://default`), and JWKS URL `https://<okta-domain>/oauth2/<auth-server>/v1/keys`. ClickHouse creates a user per token subject; see [JWT authentication](https://clickhouse.com/docs/concepts/features/security/external-authenticators/jwt) for roles and grants.
     - **Permissions come from the token.** These users are read-only (you cannot `GRANT` to them), so give them access through a roles claim: create a ClickHouse role with the grants you need (e.g. `CREATE ROLE tableau_reader; GRANT SELECT ON mydb.* TO tableau_reader`), then put that role's name in a claim of the access token. Without it, the user sees no tables.
     - **Okta does not allow `:` in claim names**, so it cannot issue the default `clickhouse:roles` claim. In the Okta authorization server add a claim such as `clickhouse_roles` (Security → API → `<auth-server>` → Claims; token type *Access Token*; value e.g. `{"tableau_reader"}`), and set the provider's **Roles claim** in ClickHouse Cloud to `clickhouse_roles`.
-3. **Tableau:** fill the placeholders in [`oauth/okta-oauth-config.xml`](oauth/okta-oauth-config.xml), then:
+3. **Tableau:** fill the placeholders in [`oauth/oauth-config-template.xml`](oauth/oauth-config-template.xml). For Okta: `YOUR_IDP_NAME` = `Okta`, `YOUR_AUTHORIZE_URL` = `https://<okta-domain>/oauth2/<auth-server>/v1/authorize`, `YOUR_TOKEN_URL` = `https://<okta-domain>/oauth2/<auth-server>/v1/token`, `YOUR_CLIENT_ID` = the Okta app's client ID. Then:
     - Tableau Server/Cloud: as a site admin, go to Settings → OAuth Clients Registry → Add OAuth Client, choose *ClickHouse JDBC*, upload the file and enter the Okta app's client ID, client secret and the redirect URL above.
     - Tableau Desktop / Prep: copy the file to `My Tableau Repository/OAuthConfigs` (or `My Tableau Prep Repository/OAuthConfigs`) and restart Tableau.
 
-Other OIDC providers work the same way with their own authorize/token URLs in the file, as long as their access tokens are JWTs that ClickHouse Cloud can verify.
+Other OIDC providers use the same template with their own authorize/token URLs, as long as their access tokens are JWTs that ClickHouse Cloud can verify (only Okta has been tested).
 
 ### Initial SQL tab
 If the *Set Session ID* checkbox is activated on the Advanced tab (by default), feel free to set session level [settings](https://clickhouse.com/docs/en/operations/settings/settings/) using
