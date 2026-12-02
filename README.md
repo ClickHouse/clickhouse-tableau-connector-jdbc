@@ -180,9 +180,7 @@ ClickHouse has a huge number of functions that can be used for data analysis —
 ## Tests
 The connector is being tested with the [TDVT framework](https://tableau.github.io/connector-plugin-sdk/docs/tdvt) and currently maintains a 97% coverage ratio.
 
-Authentication is covered by `tests/auth`:
-- `node tests/auth/connection_properties.test.js` unit-tests the connection properties the connector builds.
-- `tests/auth/run-e2e.sh` (needs docker, node, java and python3) connects through the real clickhouse-jdbc driver. Open-source ClickHouse doesn't accept JWTs, so the script puts `fake_jwt_proxy.py` in front of it to check tokens the way ClickHouse Cloud does.
+`node tests/auth/connection_properties.test.js` unit-tests the connection properties the connector builds for each authentication mode.
 
 Every PR runs TDVT through the [`TDVT` workflow](.github/workflows/tdvt.yml), which reports the result as
 the `Tableau TDVT` check. PRs from forks and Dependabot run when a maintainer adds the `run-cloud-tests`
