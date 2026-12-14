@@ -88,6 +88,7 @@ The connector ships no built-in OAuth client: each organisation registers its ow
 Provider notes:
 - **Okta** (tested): use a custom authorization server (Security → API, e.g. `default`), since only those issue JWT access tokens others can verify. The URLs are `https://<okta-domain>/oauth2/<auth-server>/v1/authorize` and `/v1/token`, and the JWKS URL is `/v1/keys`. Okta does not allow `:` in claim names, so add a claim such as `clickhouse_roles` (token type *Access Token*) and set it as the provider's **Roles claim** in ClickHouse Cloud.
 - **Microsoft Entra ID** (not tested end to end): expose an API on the app registration and add its scope, e.g. `api://<client-id>/access_as_application`, to the template's `<scopes>`, see [JWT authentication with Entra ID](https://clickhouse.com/docs/products/cloud/guides/security/cloud-access-management/jwt-authentication-entra-id#register-in-entra-id).
+- **ClickHouse Cloud sign-in** (`oauth.clickhouse.cloud`) is not supported: its access tokens must first be exchanged for a database token, which this connector does not do.
 
 ### Initial SQL tab
 If the *Set Session ID* checkbox is activated on the Advanced tab (by default), feel free to set session level [settings](https://clickhouse.com/docs/en/operations/settings/settings/) using
