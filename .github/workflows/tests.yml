@@ -1,6 +1,5 @@
 # Quick checks on every PR, no secrets: unit tests of the connector JS, and packaging with the SDK
 # ref the release uses (release.yml), which validates the connector XML. TDVT runs in tdvt.yml.
-# Python 3.10 is the oldest setup-python offers on ubuntu-latest (26.04); release.yml asks for 3.9.
 name: Tests
 
 on:
@@ -29,7 +28,7 @@ jobs:
 
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.10'
+          python-version: '3.11'
 
       - name: Unit tests
         run: node tests/auth/connection_properties.test.js
