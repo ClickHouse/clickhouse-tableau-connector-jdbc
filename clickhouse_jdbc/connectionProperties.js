@@ -43,11 +43,11 @@
         props[customProps[i][0]] = customProps[i][1];
     }
 
-    props['user'] = attr['username'] ? attr['username'] : 'default';
-    props['password'] = attr['password'] ? attr['password'] : '';
-
-    if (attr['sslmode'] == 'require') {
-        props['ssl'] = 'true';
+    props["user"] = attr["username"];
+    props["password"] = attr["password"];
+   
+    if (attr["sslmode"] == "require") {
+        props["ssl"] = "true";
     }
 
     return props;
