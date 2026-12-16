@@ -82,10 +82,7 @@ The connector ships no built-in OAuth client: each organisation registers its ow
     - Tableau Server: Settings → OAuth Clients Registry → Add OAuth Client, choose *ClickHouse JDBC*, upload the file and enter the Web app's client ID, client secret and redirect URL, then click **Save** on the settings page.
     - Tableau Desktop / Prep: copy the file to `My Tableau Repository/OAuthConfigs` (or `My Tableau Prep Repository/OAuthConfigs`) and restart Tableau.
 
-Provider notes:
-- **Okta** (tested): use a custom authorization server (Security → API, e.g. `default`), since only those issue JWT access tokens others can verify. The URLs are `https://<okta-domain>/oauth2/<auth-server>/v1/authorize` and `/v1/token`, and the JWKS URL is `/v1/keys`. Okta does not allow `:` in claim names, so add a claim such as `clickhouse_roles` (token type *Access Token*) and set it as the provider's **Roles claim** in ClickHouse Cloud.
-- **Microsoft Entra ID** (not tested end to end): expose an API on the app registration and add its scope, e.g. `api://<client-id>/access_as_application`, to the template's `<scopes>`, see [JWT authentication with Entra ID](https://clickhouse.com/docs/products/cloud/guides/security/cloud-access-management/jwt-authentication-entra-id#register-in-entra-id).
-- **Sign in with ClickHouse Cloud** (`oauth.clickhouse.cloud`) is not supported yet: its access tokens must first be exchanged for a short-lived database token, which needs support in the JDBC driver. It is planned for a later release.
+Signing in with a ClickHouse Cloud account (`oauth.clickhouse.cloud`) is not supported yet: its access tokens must first be exchanged for a short-lived database token, which needs support in the JDBC driver. It is planned for a later release.
 
 ### Initial SQL tab
 If the *Set Session ID* checkbox is activated on the Advanced tab (by default), feel free to set session level [settings](https://clickhouse.com/docs/en/operations/settings/settings/) using
