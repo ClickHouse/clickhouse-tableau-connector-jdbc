@@ -65,17 +65,14 @@ Requirements
     - Note that whenever you add, remove, or update a connector, you need to restart the server to see the changes.
 ## Connection tips
 ### Authentication
-The **Authentication** drop-down offers three modes:
+The **Authentication** drop-down offers two modes:
 - **Username and Password** (default). Workbooks and data sources created with earlier connector versions keep using this mode.
-- **JWT (Access Token)**. Paste a token into the **Password / JWT** field (a leading `Bearer ` is removed). The connector sends it as `Authorization: Bearer <token>` with no username; ClickHouse takes the user from the token. The service needs a JWT provider that trusts the token's issuer, see [JWT authentication setup](https://clickhouse.com/docs/products/cloud/guides/security/cloud-access-management/jwt-authentication-setup).
-    - Tableau cannot refresh a pasted token: when it expires, connections and extract refreshes fail (`Code: 516 ... AUTHENTICATION_FAILED`) until a new one is entered. IdP access tokens usually last an hour or less, so for users signing in interactively use **OAuth**. JWT mode suits long-lived tokens your organisation issues itself, for example for a service identity behind a published data source or scheduled extracts, and testing a JWT provider setup.
-    - The token is stored like a password (secure field, never written to the workbook XML or the JDBC URL).
-- **OAuth (OIDC)**. Sign in through your identity provider; Tableau gets and refreshes the token. Needs a one-time setup, see [below](#oauth-oidc).
+- **Sign in with SSO**. Users sign in to ClickHouse Cloud through your organisation's identity provider (Okta, Microsoft Entra ID, or another OIDC provider), with no password or token to enter. Needs a one-time setup, see [below](#sign-in-with-sso).
 
-#### OAuth (OIDC)
-Tableau opens your identity provider's sign-in page, receives an access token (a JWT) and a refresh token, and renews the access token when it expires. The connector sends the access token to ClickHouse as `Authorization: Bearer <token>`. Each user connects as themselves; a data source published with an embedded credential runs every viewer's queries as the publisher.
+#### Sign in with SSO
+This uses OAuth: Tableau opens your identity provider's sign-in page, receives an access token (a JWT) and a refresh token, and renews the access token when it expires. The connector sends the access token to ClickHouse Cloud as `Authorization: Bearer <token>`, and ClickHouse Cloud verifies it with the service's JWT provider; the connector does not issue, exchange or check tokens itself. Each user connects as themselves; a data source published with an embedded credential runs every viewer's queries as the publisher.
 
-The connector ships no built-in OAuth client: each organisation registers its own, through a custom OAuth config. This works on Tableau Server and Tableau Desktop / Prep. Tableau Cloud does not accept custom OAuth configs.
+The connector ships no built-in OAuth client: each organisation registers its own, through a custom OAuth config. This works on Tableau Server and Tableau Desktop (Tableau Prep should work the same way but is untested). Tableau Cloud does not accept custom OAuth configs.
 
 1. **Identity provider:** register an OIDC app with the *Authorization Code* and *Refresh Token* grants, allowing the scopes in the template (`openid email profile offline_access`; Tableau gets a refresh token only with `offline_access`). Its access tokens must be JWTs that ClickHouse Cloud can verify.
     - Tableau Server: a confidential (*Web*) app with the redirect URI `https://<your-tableau-server>/auth/add_oauth_token`.
@@ -88,7 +85,7 @@ The connector ships no built-in OAuth client: each organisation registers its ow
 Provider notes:
 - **Okta** (tested): use a custom authorization server (Security → API, e.g. `default`), since only those issue JWT access tokens others can verify. The URLs are `https://<okta-domain>/oauth2/<auth-server>/v1/authorize` and `/v1/token`, and the JWKS URL is `/v1/keys`. Okta does not allow `:` in claim names, so add a claim such as `clickhouse_roles` (token type *Access Token*) and set it as the provider's **Roles claim** in ClickHouse Cloud.
 - **Microsoft Entra ID** (not tested end to end): expose an API on the app registration and add its scope, e.g. `api://<client-id>/access_as_application`, to the template's `<scopes>`, see [JWT authentication with Entra ID](https://clickhouse.com/docs/products/cloud/guides/security/cloud-access-management/jwt-authentication-entra-id#register-in-entra-id).
-- **ClickHouse Cloud sign-in** (`oauth.clickhouse.cloud`) is not supported: its access tokens must first be exchanged for a database token, which this connector does not do.
+- **Sign in with ClickHouse Cloud** (`oauth.clickhouse.cloud`) is not supported yet: its access tokens must first be exchanged for a short-lived database token, which needs support in the JDBC driver. It is planned for a later release.
 
 ### Initial SQL tab
 If the *Set Session ID* checkbox is activated on the Advanced tab (by default), feel free to set session level [settings](https://clickhouse.com/docs/en/operations/settings/settings/) using

@@ -25,22 +25,32 @@ test('username/password mode, and workbooks saved before this change, send user 
   }
 });
 
+test('SSO mode sends the access token from the IdP, never the password', () => {
+  const p = buildProps({ ...base, authentication: 'oauth', ACCESSTOKEN: JWT, username: 'alice', password: 'not-a-token' });
+  assert.deepStrictEqual(p, { socket_timeout: '300000', bearer_token: JWT, ssl: 'true' });
+});
+
 // The driver rejects a connection that carries two auth methods.
-test('JWT mode sends only bearer_token, dropping every other credential', () => {
-  const p = buildProps({ ...base, authentication: 'auth-pass', username: 'alice', password: JWT,
+test('SSO mode sends only bearer_token, dropping credentials from Custom Connection Parameters', () => {
+  const p = buildProps({ ...base, authentication: 'oauth', ACCESSTOKEN: JWT,
                          'v-custom-connection-params': 'socket_timeout=1000,user=bob,password=x,access_token=t,' +
                            'ssl_authentication=true,http_header_Authorization=Basic%20x,bearer_token=old' });
   assert.deepStrictEqual(p, { socket_timeout: '1000', bearer_token: JWT, ssl: 'true' });
 });
 
-test('JWT mode strips a pasted "Bearer " prefix and whitespace/newlines', () => {
-  const p = buildProps({ ...base, authentication: 'auth-pass', password: '  Bearer ' + JWT.slice(0, 20) + '\n' + JWT.slice(20) + ' \n' });
+test('SSO mode strips a "Bearer " prefix and whitespace from the access token', () => {
+  const p = buildProps({ ...base, authentication: 'oauth', ACCESSTOKEN: '  Bearer ' + JWT.slice(0, 20) + '\n' + JWT.slice(20) + ' \n' });
   assert.strictEqual(p.bearer_token, JWT);
 });
 
-test('OAuth mode sends the access token from the IdP, never the password', () => {
-  const p = buildProps({ ...base, authentication: 'oauth', ACCESSTOKEN: JWT, username: 'alice', password: 'not-a-token' });
-  assert.deepStrictEqual(p, { socket_timeout: '300000', bearer_token: JWT, ssl: 'true' });
+// The JS branches on these option values; a typo in either file would silently fall back to
+// username/password.
+test('connection dialog offers exactly the auth modes the connector JS handles', () => {
+  const xml = fs.readFileSync(path.join(dir, 'connection-fields.xml'), 'utf8');
+  const field = xml.match(/<field name='authentication'[\s\S]*?<\/field>/)[0];
+  const values = [...field.matchAll(/<option value='([^']+)'/g)].map(m => m[1]);
+  assert.deepStrictEqual(values, ['auth-user-pass', 'oauth']);
+  assert.ok(/default-value='auth-user-pass'/.test(field), 'default is not auth-user-pass');
 });
 
 // The tests above run on modern Node; Tableau's connector JS engine is ES5-era.

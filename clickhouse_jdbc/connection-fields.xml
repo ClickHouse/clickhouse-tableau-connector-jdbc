@@ -7,8 +7,7 @@
   <field name='authentication' label='Authentication' category='authentication' value-type='selection' default-value='auth-user-pass'>
     <selection-group>
       <option value='auth-user-pass' label='Username and Password'/>
-      <option value='auth-pass' label='JWT (Access Token)'/>
-      <option value='oauth' label='OAuth (OIDC)'/>
+      <option value='oauth' label='Sign in with SSO'/>
     </selection-group>
   </field>
   <field name='username' label='Username' category='authentication' value-type='string'>
@@ -16,12 +15,10 @@
       <condition field='authentication' value='auth-user-pass'/>
     </conditions>
   </field>
-  <!-- Password, or the token in JWT mode: only the field named password can be secure.
-       Optional because the default ClickHouse user has an empty password. -->
-  <field name='password' label='Password / JWT' category='authentication' value-type='string' secure='true' optional='true'>
+  <!-- Optional because the default ClickHouse user has an empty password. -->
+  <field name='password' label='Password' category='authentication' value-type='string' secure='true' optional='true'>
     <conditions>
       <condition field='authentication' value='auth-user-pass'/>
-      <condition field='authentication' value='auth-pass'/>
     </conditions>
   </field>
   <field name='sslmode' label='SSL' value-type='boolean' category='general' default-value=''>
