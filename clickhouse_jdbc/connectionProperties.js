@@ -38,7 +38,46 @@
         props['database'] = attr['schema'];
     }
 
+    // true when the user passes type mappings themselves, under the driver's current or
+    // deprecated property name
+    function hasTypeMappings(pairs) {
+        for (var i = 0; i < pairs.length; i++) {
+            if (pairs[i][0] == 'jdbc_type_mappings' || pairs[i][0] == 'typeMappings') {
+                return true;
+            }
+        }
+        return false;
+    }
+
     var customProps = parseKeyValueList(attr['v-custom-connection-params']);
+
+    // UInt64 and the 128/256-bit integers do not fit Tableau's 64-bit integer, so the driver is
+    // asked to return them as strings, as the V1 connector did with typeMappings. The type
+    // mappings field adds to these defaults or overrides them, e.g. UInt64=java.math.BigInteger
+    // makes UInt64 a number again. jdbc-v2 has jdbc_type_mappings since 0.10.0; 0.9.x skips it
+    // only because of ignore_unknown_config_key above.
+    // Mappings passed explicitly in the driver properties or URL parameters fields replace all
+    // of this: the driver refuses a connection that carries both jdbc_type_mappings and
+    // typeMappings, and a URL parameter overrides the property anyway.
+    if (!hasTypeMappings(customProps) && !hasTypeMappings(parseKeyValueList(attr['v-custom-url-params']))) {
+        var typeMappings = {
+            'UInt64': 'java.lang.String',
+            'Int128': 'java.lang.String',
+            'UInt128': 'java.lang.String',
+            'Int256': 'java.lang.String',
+            'UInt256': 'java.lang.String'
+        };
+        var customTypeMappings = parseKeyValueList(attr['v-custom-type-mappings']);
+        for (var m = 0; m < customTypeMappings.length; m++) {
+            typeMappings[customTypeMappings[m][0]] = customTypeMappings[m][1];
+        }
+        var typeMappingsArr = [];
+        for (var typeName in typeMappings) {
+            typeMappingsArr.push(typeName + '=' + typeMappings[typeName]);
+        }
+        props['jdbc_type_mappings'] = typeMappingsArr.join(',');
+    }
+
     for (var i = 0; i < customProps.length; i++) {
         props[customProps[i][0]] = customProps[i][1];
     }

@@ -33,6 +33,9 @@
   <field name='v-custom-http-params' label='ClickHouse server settings (key1=value1,key2=value2)' category='advanced' value-type='string' optional='true'>
     <validation-rule reg-exp='^((([a-zA-Z0-9\_\.\-]+=[a-zA-Z0-9\_\-\.\/\@\*\%\:\+]+,)*([a-zA-Z0-9\_\.\-]+=[a-zA-Z0-9\_\-\.\/\@\*\%\:\+]+))?)$'/>
   </field>
+  <field name='v-custom-type-mappings' label='JDBC driver type mappings (key1=value1,key2=value2)' category='advanced' value-type='string' optional='true'>
+    <validation-rule reg-exp='^((([a-zA-Z0-9\_\.\-]+=[a-zA-Z0-9\_\-\.\/\@\*\%\:\+]+,)*([a-zA-Z0-9\_\.\-]+=[a-zA-Z0-9\_\-\.\/\@\*\%\:\+]+))?)$'/>
+  </field>
   <field name='v-custom-url-params' label='JDBC Driver URL Parameters (key1=value1,key2=value2)' category='advanced' value-type='string' optional='true'>
     <validation-rule reg-exp='^((([a-zA-Z0-9\_\.\-]+=[a-zA-Z0-9\_\-\.\/\@\*\%\:\+]+,)*([a-zA-Z0-9\_\.\-]+=[a-zA-Z0-9\_\-\.\/\@\*\%\:\+]+))?)$'/>
   </field>

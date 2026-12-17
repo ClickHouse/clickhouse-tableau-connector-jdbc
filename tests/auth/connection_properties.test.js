@@ -12,7 +12,11 @@ const JWT = 'eyJhbGciOiJSUzI1NiJ9.eyJzdWIiOiJ0YWJsZWF1In0.c2lnbmF0dXJl';
 const base = { server: 'ch.example.com', port: '8443', sslmode: 'require',
                'v-custom-connection-params': 'socket_timeout=300000' };
 // Set by the connector on every connection, whatever the authentication mode.
-const DEFAULTS = { ignore_unknown_config_key: 'true' };
+const DEFAULTS = {
+  ignore_unknown_config_key: 'true',
+  jdbc_type_mappings: 'UInt64=java.lang.String,Int128=java.lang.String,UInt128=java.lang.String,' +
+    'Int256=java.lang.String,UInt256=java.lang.String',
+};
 
 let failed = 0;
 function test(name, fn) {

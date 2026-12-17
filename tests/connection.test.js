@@ -30,6 +30,20 @@ function urlParams(url) {
     return params;
 }
 
+// The type mappings the connector asks the driver for on every connection.
+var DEFAULT_TYPE_MAPPINGS = 'UInt64=java.lang.String,Int128=java.lang.String,UInt128=java.lang.String,'
+    + 'Int256=java.lang.String,UInt256=java.lang.String';
+
+function typeMappings(props) {
+    var map = {};
+    var items = props['jdbc_type_mappings'].split(',');
+    for (var i = 0; i < items.length; i++) {
+        var eq = items[i].indexOf('=');
+        map[items[i].substring(0, eq)] = items[i].substring(eq + 1);
+    }
+    return map;
+}
+
 var failures = 0;
 function test(name, fn) {
     try {
@@ -138,6 +152,7 @@ test('SSO mode keeps the connector defaults and the UI database, without user/pa
     assert.deepStrictEqual(props, {
         ignore_unknown_config_key: 'true',
         database: 'my_db',
+        jdbc_type_mappings: DEFAULT_TYPE_MAPPINGS,
         bearer_token: 'a.b.c'
     });
 });
@@ -177,6 +192,85 @@ test('explicit database= in custom params overrides the UI schema', function () 
         'v-custom-connection-params': 'database=other_db'
     });
     assert.strictEqual(props['database'], 'other_db');
+});
+
+// --- type mappings ---
+
+test('large integers are mapped to strings by default', function () {
+    assert.strictEqual(propertiesbuilder({})['jdbc_type_mappings'], DEFAULT_TYPE_MAPPINGS);
+    assert.strictEqual(propertiesbuilder({ 'v-custom-type-mappings': '' })['jdbc_type_mappings'], DEFAULT_TYPE_MAPPINGS);
+});
+
+test('type mappings field overrides a default and adds other types', function () {
+    var props = propertiesbuilder({
+        'v-custom-type-mappings': 'UInt64=java.math.BigInteger, UInt256 = java.lang.Double ,Int64=java.lang.String'
+    });
+    assert.deepStrictEqual(typeMappings(props), {
+        UInt64: 'java.math.BigInteger',
+        Int128: 'java.lang.String',
+        UInt128: 'java.lang.String',
+        Int256: 'java.lang.String',
+        UInt256: 'java.lang.Double',
+        Int64: 'java.lang.String'
+    });
+});
+
+test('malformed type mappings are skipped and the defaults stay', function () {
+    var props = propertiesbuilder({ 'v-custom-type-mappings': 'UInt64=,=java.lang.Long,,junk' });
+    assert.strictEqual(props['jdbc_type_mappings'], DEFAULT_TYPE_MAPPINGS);
+});
+
+test('explicit jdbc_type_mappings in driver properties replaces the whole list', function () {
+    var props = propertiesbuilder({
+        'v-custom-connection-params': 'jdbc_type_mappings=UInt64=java.lang.Long',
+        'v-custom-type-mappings': 'Int64=java.lang.String'
+    });
+    assert.strictEqual(props['jdbc_type_mappings'], 'UInt64=java.lang.Long');
+});
+
+// The driver rejects a connection carrying both names: "Only one of jdbc_type_mappings or
+// typeMappings can be specified."
+test('typeMappings passed by the user is never doubled with jdbc_type_mappings', function () {
+    var viaProps = propertiesbuilder({ 'v-custom-connection-params': 'typeMappings=UInt64=java.lang.Long' });
+    assert.strictEqual(viaProps['typeMappings'], 'UInt64=java.lang.Long');
+    assert.strictEqual(viaProps['jdbc_type_mappings'], undefined);
+
+    var urlAttr = {
+        server: 'h', port: '8123', 'v-set-session-id': 'false',
+        'v-custom-url-params': 'typeMappings=UInt64=java.lang.Long'
+    };
+    assert.strictEqual(propertiesbuilder(urlAttr)['jdbc_type_mappings'], undefined);
+    assert.strictEqual(urlParams(buildUrl(urlAttr))['typeMappings'], 'UInt64=java.lang.Long');
+});
+
+test('jdbc_type_mappings in URL parameters switches the connector list off', function () {
+    var props = propertiesbuilder({ 'v-custom-url-params': 'jdbc_type_mappings=UInt64=java.lang.Long' });
+    assert.strictEqual(props['jdbc_type_mappings'], undefined);
+});
+
+test('type mappings travel as a driver property, never in the URL', function () {
+    var url = buildUrl({
+        server: 'h', port: '8123', 'v-set-session-id': 'false',
+        'v-custom-type-mappings': 'UInt64=java.math.BigInteger'
+    });
+    assert.strictEqual(url.toLowerCase().indexOf('mappings'), -1);
+});
+
+// Tableau only hands the scripts the attributes listed in the resolver, and only shows the
+// fields declared in connection-fields.xml; a name missing from either is silently dropped.
+test('every v-* attribute the scripts read is a declared field and a resolver attribute', function () {
+    var dir = path.join(__dirname, '..', 'clickhouse_jdbc');
+    var js = fs.readFileSync(path.join(dir, 'connectionBuilder.js'), 'utf8')
+        + fs.readFileSync(path.join(dir, 'connectionProperties.js'), 'utf8');
+    var fields = fs.readFileSync(path.join(dir, 'connection-fields.xml'), 'utf8');
+    var resolver = fs.readFileSync(path.join(dir, 'connectionResolver.tdr'), 'utf8');
+    var names = js.match(/attr\[['"]v-[a-z-]+['"]\]/g);
+    assert.ok(names && names.length >= 5);
+    for (var i = 0; i < names.length; i++) {
+        var name = names[i].replace(/^attr\[['"]|['"]\]$/g, '');
+        assert.ok(fields.indexOf("<field name='" + name + "'") >= 0, name + ' is not in connection-fields.xml');
+        assert.ok(resolver.indexOf('<attr>' + name + '</attr>') >= 0, name + ' is not in connectionResolver.tdr');
+    }
 });
 
 if (failures > 0) {
