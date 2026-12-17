@@ -19,13 +19,15 @@ jobs:
           path: clickhouse-tableau-jdbc
 
       - name: Set up Python
-        uses: actions/setup-python@v4
+        uses: actions/setup-python@v5
         with:
           python-version: 3.11
 
       - name: Run connector script tests
         working-directory: clickhouse-tableau-jdbc
-        run: node tests/connection.test.js
+        run: |
+          node tests/connection.test.js
+          node tests/auth/connection_properties.test.js
 
       - name: Package the connector
         working-directory: connector-packager

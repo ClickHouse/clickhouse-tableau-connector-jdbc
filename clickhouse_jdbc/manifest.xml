@@ -53,4 +53,6 @@
   <connection-metadata file='connection-metadata.xml'/>
   <connection-resolver file='connectionResolver.tdr'/>
   <dialect file='dialect.tdd'/>
+  <!-- OAuth with no built-in client: each admin registers their own IdP app (see oauth/). -->
+  <oauth-config file='null_config'/>
 </connector-plugin>
