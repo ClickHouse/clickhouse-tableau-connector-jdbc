@@ -14,13 +14,13 @@ This is an extension for Tableau Desktop / Tableau Server that simplifies the pr
 Requirements
 - Tableau **2024.2+** — the JDBC driver requires Java 17+, which is bundled with Tableau starting from 2024.2 (connector releases before OAuth support work with 2020.4+)
 - ClickHouse **24.x+** (**25.6+ recommended** — the connector uses `toTimeWithFixedDate()` for the MAKETIME function, available unconditionally since 25.6)
-- ClickHouse JDBC driver **0.9.8+** (JDBC V2; **0.11.1 recommended**). Returning large integers as strings needs **0.10.0+**: 0.9.x drivers ignore the type mappings, see [UInt64, Int128, (U)Int256 data types](#uint64-int128-uint256-data-types). The connector builds connection parameters for the V2 driver only; V1-era options (`custom_http_params`, `typeMappings`, `sslmode`) are no longer used
+- ClickHouse JDBC driver **0.10.0+** (JDBC V2; **0.11.1 recommended**). 0.9.x drivers are not supported: they lack the `jdbc_type_mappings` property the connector uses to return large integers as strings, see [UInt64, Int128, (U)Int256 data types](#uint64-int128-uint256-data-types). The connector builds connection parameters for the V2 driver only; V1-era options (`custom_http_params`, `typeMappings`, `sslmode`) are no longer used
 
 > [!IMPORTANT]
 > The account used for the connection must **not** have `readonly=1`. The V2 driver sends server settings (e.g. `async_insert=0`, `wait_end_of_query=0`) with every request, which a `readonly=1` profile rejects. Use `readonly=2` (settings changes allowed, writes denied) or `readonly=0`. Check with `SELECT getSetting('readonly')`.
 
 ## Installation (Tableau Desktop)
-1. Download the [Clickhouse JDBC Driver](https://github.com/ClickHouse/clickhouse-java/releases) (version 0.9.8 or newer; 0.11.1 recommended), and place the `clickhouse-jdbc-0.11.1-all-dependencies.jar` to:
+1. Download the [Clickhouse JDBC Driver](https://github.com/ClickHouse/clickhouse-java/releases) (version 0.10.0 or newer; 0.11.1 recommended), and place the `clickhouse-jdbc-0.11.1-all-dependencies.jar` to:
     - macOS: `~/Library/Tableau/Drivers`
     - Windows: `C:\Program Files\Tableau\Drivers`
     - You need to create the folder if it doesn't already exist
@@ -31,7 +31,7 @@ Requirements
 4. In Tableau Desktop: **Connect** ➔ **To a Server** ➔ **ClickHouse JDBC by ClickHouse, Inc.**
 
 ## Installation (Tableau Prep Builder)
-1. Download the [Clickhouse JDBC Driver](https://github.com/ClickHouse/clickhouse-java/releases) (version 0.9.8 or newer; 0.11.1 recommended), and place the `clickhouse-jdbc-0.11.1-all-dependencies.jar` to:
+1. Download the [Clickhouse JDBC Driver](https://github.com/ClickHouse/clickhouse-java/releases) (version 0.10.0 or newer; 0.11.1 recommended), and place the `clickhouse-jdbc-0.11.1-all-dependencies.jar` to:
     - macOS: `~/Library/Tableau/Drivers`
     - Windows: `C:\Program Files\Tableau\Drivers`
     - You need to create the folder if it doesn't already exist
@@ -42,7 +42,7 @@ Requirements
 4. In Tableau Prep Builder: **Connections** ➔ **+** ➔ **To a Server** ➔ **ClickHouse JDBC by ClickHouse, Inc.**
 
 ## Installation (Tableau Server)
-1. Download the [Clickhouse JDBC Driver](https://github.com/ClickHouse/clickhouse-java/releases) (version 0.9.8 or newer; 0.11.1 recommended), and place the `clickhouse-jdbc-0.11.1-all-dependencies.jar` to:
+1. Download the [Clickhouse JDBC Driver](https://github.com/ClickHouse/clickhouse-java/releases) (version 0.10.0 or newer; 0.11.1 recommended), and place the `clickhouse-jdbc-0.11.1-all-dependencies.jar` to:
     - Linux: `/opt/tableau/tableau_driver/jdbc`
     - Windows: `C:\Program Files\Tableau\Drivers`
     - You need to create the directory if it doesn't already exist
@@ -113,16 +113,16 @@ The **Database** you select on the data source page becomes the default database
 
 
 In 99% of cases you don't need the Advanced tab, for the remaining 1% you can use the following settings:
-- **JDBC driver properties**. Driver-level connection properties passed as `key=value` pairs separated by commas, see the [driver configuration reference](https://clickhouse.com/docs/integrations/language-clients/java/jdbc). By default, `socket_timeout=300000` (milliseconds) is specified; increase it if some extracts take a very long time to refresh. The connector also sets `ignore_unknown_config_key=true` by default, so unknown property names produce a WARN in the driver log instead of a connection failure; pass `ignore_unknown_config_key=false` in this field to make typos fail fast (not with a 0.9.x driver: it does not know the connector's own `jdbc_type_mappings` property, so every connection would fail).
+- **JDBC driver properties**. Driver-level connection properties passed as `key=value` pairs separated by commas, see the [driver configuration reference](https://clickhouse.com/docs/integrations/language-clients/java/jdbc). By default, `socket_timeout=300000` (milliseconds) is specified; increase it if some extracts take a very long time to refresh. The connector also sets `ignore_unknown_config_key=true` by default, so unknown property names produce a WARN in the driver log instead of a connection failure; pass `ignore_unknown_config_key=false` in this field to make typos fail fast.
 - **ClickHouse server settings**. `key=value` pairs separated by commas, sent as [ClickHouse server settings](https://clickhouse.com/docs/operations/settings/settings) with every request of the connection (each key is passed to the driver as `clickhouse_setting_<key>`). For example, `max_result_rows=1000000`. This field replaces the old *JDBC Driver custom_http_params* field with the same `key=value` semantics — saved data sources keep working.
-- **JDBC driver type mappings**. `ClickHouseType=java.Class` pairs separated by commas, passed to the driver as `jdbc_type_mappings` (driver 0.10.0+). They are added to the connector's default mappings and override them, see [UInt64, Int128, (U)Int256 data types](#uint64-int128-uint256-data-types). The field has the same name and `key=value` semantics as the old *JDBC Driver typeMappings* field. If `jdbc_type_mappings` or the deprecated `typeMappings` is passed explicitly in *JDBC driver properties* or *JDBC Driver URL Parameters*, the connector sends no mappings of its own.
+- **JDBC driver type mappings**. `ClickHouseType=java.Class` pairs separated by commas, passed to the driver as `jdbc_type_mappings`. They are added to the connector's default mappings and override them, see [UInt64, Int128, (U)Int256 data types](#uint64-int128-uint256-data-types). The field has the same name and `key=value` semantics as the old *JDBC Driver typeMappings* field. If `jdbc_type_mappings` or the deprecated `typeMappings` is passed explicitly in *JDBC driver properties* or *JDBC Driver URL Parameters*, the connector sends no mappings of its own.
 - **JDBC Driver URL Parameters**. Raw driver URL parameters, applied **last** — they override everything set by the connector or the fields above. For example, passing `clickhouse_setting_session_id=my-session` here overrides the session id generated by the *Set Session ID* checkbox.
 - **Set Session ID** checkbox. It is needed to set session-level settings in Initial SQL tab, generates a `session_id` with a timestamp and a pseudo-random number in the format "tableau-jdbc-connector-*{timestamp}*-*{number}*"
 
 Priority order (lowest to highest): connector defaults (`join_use_nulls=1`) ➔ *Set Session ID* checkbox ➔ *ClickHouse server settings* ➔ *JDBC Driver URL Parameters*.
 ### UInt64, Int128, (U)Int256 data types
 These types do not fit Tableau's 64-bit integer, so by default the connector asks the driver to return them as strings, as connector v0.x did. It passes the driver property `jdbc_type_mappings` (the JDBC V2 replacement of `typeMappings`) with `java.lang.String` for `UInt64`, `Int128`, `UInt128`, `Int256` and `UInt256`. `Nullable` and `LowCardinality` columns of these types are covered too.
-- **Driver 0.10.0 or newer is needed.** 0.9.x drivers ignore the property: these fields are numbers (JDBC `NUMERIC`), and values above 2^53 lose precision in float-based calculations in Tableau.
+- **This is why driver 0.10.0 is the minimum.** 0.9.x drivers do not have the property and skip it: these fields are then numbers (JDBC `NUMERIC`), values above 2^53 lose precision in float-based calculations in Tableau, and a connection with `ignore_unknown_config_key=false` fails.
 - **Custom SQL and tables differ.** The mapping changes what the driver reports for a query, and that is where Tableau takes the field types of *New Custom SQL*: there these fields are strings. For a table added from the left pane, Tableau reads the driver's table catalog (`DatabaseMetaData.getColumns`), which still reports these types as `NUMERIC` (the V1 driver applied `typeMappings` there too), so such a field can still be typed as a number. To get a string in every case, use `toString(myUInt64)` in Custom SQL or in a view.
 - The driver displays these values as strings, it does not convert the column: ClickHouse still sees a number. A string function on such a field fails, so wrap the field in `STR()`:
     ```
