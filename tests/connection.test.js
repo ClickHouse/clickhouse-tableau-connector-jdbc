@@ -127,6 +127,21 @@ test('username and password pass through', function () {
     assert.strictEqual(props['password'], 'secret');
 });
 
+test('username without a password sends an empty password, not undefined', function () {
+    var props = propertiesbuilder({ authentication: 'auth-user-pass', username: 'default' });
+    assert.strictEqual(props['user'], 'default');
+    assert.strictEqual(props['password'], '');
+});
+
+test('SSO mode keeps the connector defaults and the UI database, without user/password', function () {
+    var props = propertiesbuilder({ authentication: 'oauth', ACCESSTOKEN: 'a.b.c', schema: 'my_db' });
+    assert.deepStrictEqual(props, {
+        ignore_unknown_config_key: 'true',
+        database: 'my_db',
+        bearer_token: 'a.b.c'
+    });
+});
+
 test('sslmode=require sets only ssl=true, never sslmode', function () {
     var props = propertiesbuilder({ sslmode: 'require' });
     assert.strictEqual(props['ssl'], 'true');

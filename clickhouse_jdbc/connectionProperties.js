@@ -57,8 +57,10 @@
         }
         props["bearer_token"] = token;
     } else {
-        props["user"] = attr["username"];
-        props["password"] = attr["password"];
+        // Never hand the driver an undefined value: the Password field is optional, and a
+        // missing username falls back to the ClickHouse default user.
+        props["user"] = attr["username"] ? attr["username"] : "default";
+        props["password"] = attr["password"] ? attr["password"] : "";
     }
 
     if (attr["sslmode"] == "require") {
