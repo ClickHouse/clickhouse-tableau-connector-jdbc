@@ -12,7 +12,7 @@ This is an extension for Tableau Desktop / Tableau Server that simplifies the pr
 ## Before you install
 
 Requirements
-- Tableau **2024.2+** — the JDBC driver requires Java 17+, which is bundled with Tableau starting from 2024.2 (connector releases before OAuth support work with 2020.4+)
+- Tableau **2024.1+** (connector releases before OAuth support work with 2020.4+)
 - ClickHouse **24.x+** (**25.6+ recommended** — the connector uses `toTimeWithFixedDate()` for the MAKETIME function, available unconditionally since 25.6)
 - ClickHouse JDBC driver **0.10.0+** (JDBC V2; **0.11.1 recommended**). 0.9.x drivers are not supported: they lack the `jdbc_type_mappings` property the connector uses to return large integers as strings, see [UInt64, Int128, (U)Int256 data types](#uint64-int128-uint256-data-types). The connector builds connection parameters for the V2 driver only; V1-era options (`custom_http_params`, `typeMappings`, `sslmode`) are no longer used
 
