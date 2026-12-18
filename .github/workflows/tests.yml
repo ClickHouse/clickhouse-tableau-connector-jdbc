@@ -31,7 +31,9 @@ jobs:
           python-version: '3.11'
 
       - name: Unit tests
-        run: node tests/auth/connection_properties.test.js
+        run: |
+          node tests/connection.test.js
+          node tests/auth/connection_properties.test.js
 
       - name: Package with the Tableau SDK (validates the connector XML)
         run: |

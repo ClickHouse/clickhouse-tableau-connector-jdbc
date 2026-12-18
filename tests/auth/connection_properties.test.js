@@ -11,6 +11,12 @@ const buildProps = eval('(' + fs.readFileSync(path.join(dir, 'connectionProperti
 const JWT = 'eyJhbGciOiJSUzI1NiJ9.eyJzdWIiOiJ0YWJsZWF1In0.c2lnbmF0dXJl';
 const base = { server: 'ch.example.com', port: '8443', sslmode: 'require',
                'v-custom-connection-params': 'socket_timeout=300000' };
+// Set by the connector on every connection, whatever the authentication mode.
+const DEFAULTS = {
+  ignore_unknown_config_key: 'true',
+  jdbc_type_mappings: 'UInt64=java.lang.String,Int128=java.lang.String,UInt128=java.lang.String,' +
+    'Int256=java.lang.String,UInt256=java.lang.String',
+};
 
 let failed = 0;
 function test(name, fn) {
@@ -21,13 +27,13 @@ function test(name, fn) {
 test('username/password mode, and workbooks saved before this change, send user and password', () => {
   for (const auth of ['auth-user-pass', undefined]) {
     const p = buildProps({ ...base, authentication: auth, username: 'alice', password: 's3cret' });
-    assert.deepStrictEqual(p, { socket_timeout: '300000', user: 'alice', password: 's3cret', ssl: 'true' });
+    assert.deepStrictEqual(p, { ...DEFAULTS, socket_timeout: '300000', user: 'alice', password: 's3cret', ssl: 'true' });
   }
 });
 
 test('SSO mode sends the access token from the IdP, never the password', () => {
   const p = buildProps({ ...base, authentication: 'oauth', ACCESSTOKEN: JWT, username: 'alice', password: 'not-a-token' });
-  assert.deepStrictEqual(p, { socket_timeout: '300000', bearer_token: JWT, ssl: 'true' });
+  assert.deepStrictEqual(p, { ...DEFAULTS, socket_timeout: '300000', bearer_token: JWT, ssl: 'true' });
 });
 
 // The driver rejects a connection that carries two auth methods.
@@ -35,7 +41,7 @@ test('SSO mode sends only bearer_token, dropping credentials from Custom Connect
   const p = buildProps({ ...base, authentication: 'oauth', ACCESSTOKEN: JWT,
                          'v-custom-connection-params': 'socket_timeout=1000,user=bob,password=x,access_token=t,' +
                            'ssl_authentication=true,http_header_Authorization=Basic%20x,bearer_token=old' });
-  assert.deepStrictEqual(p, { socket_timeout: '1000', bearer_token: JWT, ssl: 'true' });
+  assert.deepStrictEqual(p, { ...DEFAULTS, socket_timeout: '1000', bearer_token: JWT, ssl: 'true' });
 });
 
 test('SSO mode strips a "Bearer " prefix and whitespace from the access token', () => {
