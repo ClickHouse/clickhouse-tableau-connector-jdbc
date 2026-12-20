@@ -70,12 +70,20 @@
     // ------------------------------------------------------------------------------------------------------------------------------------------
 
 
-    props["user"] = attr["username"];
-    props["password"] = attr["password"];
+    var auth = attr["authentication"];
+    if (auth == "oauth") {
+        // Sign in with SSO: Tableau gets a JWT access token from the identity provider (Okta etc.)
+        // and refreshes it; ACCESSTOKEN holds the current one. It is sent as
+        // "Authorization: Bearer <token>", with no username or password.
+        var token = (attr["ACCESSTOKEN"] || "").replace(/^\s*Bearer\s+/i, "").replace(/\s+/g, "");
+        props["bearer_token"] = token;
+    } else {
+        props["user"] = attr["username"];
+        props["password"] = attr["password"];
+    }
 
     if (attr["sslmode"] === "require") {
         props["ssl"] = "true";
-        props["sslmode"] = "STRICT";
     }
 
     return props;
